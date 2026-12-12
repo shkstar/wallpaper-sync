@@ -16,7 +16,7 @@ Download or clone this repository, open its folder and run the installer as your
 ./install.sh
 ```
 
-The installer sets up the local service and user timers. Once it finishes, type `http://127.0.0.1:8743/` into your browser's address bar on the computer where you installed Wallpaper Sync. A fresh installation starts with an empty library. Existing installations keep their catalogue and library when you rerun the installer.
+The installer sets up the local service and user timers. When it finishes, open the address printed by the installer in a browser on the same computer. A fresh installation starts with an empty library. Existing installations keep their catalogue and library when you rerun the installer.
 
 ### Optional JavaScript gallery rendering
 
@@ -38,7 +38,7 @@ The optional Monet catalogue contains links and metadata for works designated [O
 
 ## Local data and maintenance
 
-The web server listens on `127.0.0.1:8743`. Other applications and user accounts that can reach that port on the same machine may be able to operate it. Keep it on loopback and avoid exposing it through a proxy.
+The web interface is available on the computer running Wallpaper Sync. Other applications and user accounts on that computer may also be able to use it. Keep the service on loopback and avoid exposing it through a proxy.
 
 Wallpaper Sync stores the SQLite catalogue, gallery URLs, downloads, wallpaper backups and preferences in `~/.local/share/wallpaper-sync/`. Keep that folder private. **Back up configuration** copies the catalogue and original GNOME wallpaper settings to `backup/`. Back up `library/` separately with the catalogue for a full restore. On a fresh installation, `./install.sh /path/to/private-backup` imports a folder containing `catalog.db` and `library/`.
 
