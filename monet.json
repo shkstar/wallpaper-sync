@@ -1,0 +1,326 @@
+{
+  "https://github.com/NationalGalleryOfArt/opendata": [
+    {
+      "url": "https://api.nga.gov/iiif/0b9cefb5-1ee4-401a-8154-8d4039191a28/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.74796.html",
+      "title": "The Japanese Footbridge",
+      "year": "1899",
+      "credit": "Gift of Victoria Nebeker Coberly, in memory of her son John W. Mudd, and Walter H. and Leonore Annenberg",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1992.9.1"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/23a7bb39-d6da-4cf4-8961-7e743fd39aba/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.61376.html",
+      "title": "Interior, after Dinner",
+      "year": "1868/1869",
+      "credit": "Collection of Mr. and Mrs. Paul Mellon",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1983.1.26"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/31a2c319-1d47-4119-82c1-dbe8f9ed2e58/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.66425.html",
+      "title": "Cliffs at Pourville",
+      "year": "1882",
+      "credit": "Collection of Mr. and Mrs. Paul Mellon",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1985.64.27"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/36bd94fc-291f-43cb-9fd4-7b391fe3f0e5/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.45872.html",
+      "title": "Morning Haze",
+      "year": "1888",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1958.12.1"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/413faf9b-5d86-468a-8363-eea43c7fe9ba/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.46524.html",
+      "title": "Rouen Cathedral, West Façade",
+      "year": "1894",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1963.10.49"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/4196f97b-1edb-4fae-aa9f-882afe35978b/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.72138.html",
+      "title": "The Artist's Garden in Argenteuil (A Corner of the Garden with Dahlias)",
+      "year": "1873",
+      "credit": "Gift of Janice H. Levin, in Honor of the 50th Anniversary of the National Gallery of Art",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1991.27.1"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/579777b9-33fb-493e-8e2c-89b972019854/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.71550.html",
+      "title": "Sainte-Adresse",
+      "year": "1867",
+      "credit": "Gift of Catherine Gamble Curran and Family, in Honor of the 50th Anniversary of the National Gallery of Art",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1990.59.1"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/5bfb4c45-feb8-4dbb-8b77-519c0560dcaf/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.46656.html",
+      "title": "Jerusalem Artichoke Flowers",
+      "year": "1880",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1963.10.181"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/5dd2009f-7782-43d8-9892-be5733d8f43b/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.46652.html",
+      "title": "Banks of the Seine, Vétheuil",
+      "year": "1880",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1963.10.177"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/5f0f2f71-1428-4fc7-a951-0fab4fe39ffd/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.46658.html",
+      "title": "Waterloo Bridge, Gray Day",
+      "year": "1903",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1963.10.183"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/73069488-cbc0-412b-a9fd-8094e24e2915/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.52187.html",
+      "title": "Ships Riding on the Seine at Rouen",
+      "year": "1872/1873",
+      "credit": "Ailsa Mellon Bruce Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1970.17.43"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/7372b15a-3830-43bf-8c41-4836619312b7/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.61374.html",
+      "title": "The Bridge at Argenteuil",
+      "year": "1874",
+      "credit": "Collection of Mr. and Mrs. Paul Mellon",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1983.1.24"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/7dbe4a11-dbd7-404a-a199-dfb5c5ddc802/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.46653.html",
+      "title": "Woman Seated under the Willows",
+      "year": "1880",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1963.10.178"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/823405e0-599f-4fd8-ae71-4d901edc36b0/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.52188.html",
+      "title": "Bridge at Argenteuil on a Gray Day",
+      "year": "c. 1876",
+      "credit": "Ailsa Mellon Bruce Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1970.17.44"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/98e60cb0-0cd5-42ec-8e2f-373104b12e3f/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.178254.html",
+      "title": "The Willows",
+      "year": "1880",
+      "credit": "Corcoran Collection (Edward C. and Mary Walker Collection, 1937)",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "2015.19.65"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/99758d9d-c10b-4d02-a198-7e49afb1f3a6/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.61379.html",
+      "title": "Woman with a Parasol - Madame Monet and Her Son",
+      "year": "1875",
+      "credit": "Collection of Mr. and Mrs. Paul Mellon",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1983.1.29"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/9b536eb8-6b53-42d5-aa3c-5e8b02f0b37a/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.46655.html",
+      "title": "The Seine at Giverny",
+      "year": "1897",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1963.10.180"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/9eae6258-ec1c-442f-b353-a89cff510113/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.46523.html",
+      "title": "The Houses of Parliament, Sunset",
+      "year": "1903",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1963.10.48"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/9fc88734-2f9a-4da8-8d46-2b570b201223/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.52189.html",
+      "title": "The Artist's Garden at Vétheuil",
+      "year": "1881",
+      "credit": "Ailsa Mellon Bruce Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1970.17.45"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/a7858589-5528-4273-bb1a-638c6a3caca7/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.61377.html",
+      "title": "Waterloo Bridge, London, at Dusk",
+      "year": "1904",
+      "credit": "Collection of Mr. and Mrs. Paul Mellon",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1983.1.27"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/b9b6782a-cbf0-4e36-84da-98af87891775/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.46654.html",
+      "title": "Rouen Cathedral, West Façade, Sunlight",
+      "year": "1894",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1963.10.179"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/bfd3764c-8711-4b04-9f02-ed6b07995d40/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.52185.html",
+      "title": "Bazille and Camille (Study for \"Déjeuner sur l'Herbe\")",
+      "year": "1865",
+      "credit": "Ailsa Mellon Bruce Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1970.17.41"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/c6780a7f-2720-433c-9562-552c996c6d04/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.52186.html",
+      "title": "Argenteuil",
+      "year": "c. 1872",
+      "credit": "Ailsa Mellon Bruce Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1970.17.42"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/dba8b352-d853-49c6-89b3-76035e17f15c/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.61375.html",
+      "title": "The Cradle - Camille with the Artist's Son Jean",
+      "year": "1867",
+      "credit": "Collection of Mr. and Mrs. Paul Mellon",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1983.1.25"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/e5c0853d-e3ac-49c2-884e-c0ac3b0af597/full/6000,/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.61378.html",
+      "title": "Waterloo Bridge, London, at Sunset",
+      "year": "1904",
+      "credit": "Collection of Mr. and Mrs. Paul Mellon",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1983.1.28"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/f2b37bef-9caf-4f86-a6a2-72c5773e9267/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.164942.html",
+      "title": "Still Life with Bottle, Carafe, Bread, and Wine",
+      "year": "c. 1862/1863",
+      "credit": "Collection of Mr. and Mrs. Paul Mellon",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "2014.18.32"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/f339a180-c87a-446b-8605-060f7b53f1a3/full/full/0/default.jpg",
+      "source": "https://www.nga.gov/collection/art-object-page.46657.html",
+      "title": "Palazzo da Mula, Venice",
+      "year": "1908",
+      "credit": "Chester Dale Collection",
+      "institution": "National Gallery of Art, Washington",
+      "rights": "Open Access",
+      "accession": "1963.10.182"
+    }
+  ],
+  "https://openaccess-api.clevelandart.org/api/artworks/?artists=Claude%20Monet&has_image=1&cc0=1&limit=100": [
+    {
+      "url": "https://openaccess-cdn.clevelandart.org/1958.39/1958.39_print.jpg",
+      "source": "https://clevelandart.org/art/1958.39",
+      "title": "The Red Kerchief",
+      "year": "c. 1868–73",
+      "credit": "Bequest of Leonard C. Hanna Jr.",
+      "institution": "Cleveland Museum of Art",
+      "rights": "CC0",
+      "accession": "1958.39"
+    },
+    {
+      "url": "https://openaccess-cdn.clevelandart.org/1960.81/1960.81_full.tif",
+      "source": "https://clevelandart.org/art/1960.81",
+      "title": "Water Lilies (Agapanthus)",
+      "year": "c. 1915–26",
+      "credit": "John L. Severance Fund and an anonymous gift",
+      "institution": "Cleveland Museum of Art",
+      "rights": "CC0",
+      "accession": "1960.81"
+    },
+    {
+      "url": "https://openaccess-cdn.clevelandart.org/1953.155/1953.155_print.jpg",
+      "source": "https://clevelandart.org/art/1953.155",
+      "title": "Spring Flowers",
+      "year": "1864",
+      "credit": "Gift of the Hanna Fund",
+      "institution": "Cleveland Museum of Art",
+      "rights": "CC0",
+      "accession": "1953.155"
+    },
+    {
+      "url": "https://openaccess-cdn.clevelandart.org/1947.196/1947.196_print.jpg",
+      "source": "https://clevelandart.org/art/1947.196",
+      "title": "Low Tide at Pourville, near Dieppe, 1882",
+      "year": "1882",
+      "credit": "Gift of Mrs. Henry White Cannon",
+      "institution": "Cleveland Museum of Art",
+      "rights": "CC0",
+      "accession": "1947.196"
+    },
+    {
+      "url": "https://openaccess-cdn.clevelandart.org/1916.1044/1916.1044_print.jpg",
+      "source": "https://clevelandart.org/art/1916.1044",
+      "title": "Gardener's House at Antibes",
+      "year": "1888",
+      "credit": "Gift of Mr. and Mrs. J. H. Wade",
+      "institution": "Cleveland Museum of Art",
+      "rights": "CC0",
+      "accession": "1916.1044"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Local state and downloaded content
+library/
+backup/
+stage/
+*.db
+*.db-*
+*.sqlite*
+desktop.json
+desktop-*.jpg
+*.csv
+*.log
+*.lock
+
+# Local configuration
+.env
+.env.*
+*.key
+*.pem
+config.local.json
+
+# Development
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+node_modules/

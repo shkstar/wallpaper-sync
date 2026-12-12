@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallpaper Sync</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(16px,4vw,58px);max-width:1560px;background:#131617;color:#f5f2e8;font:15px/1.5 system-ui;color-scheme:dark}
+h1,h2{font:normal clamp(32px,4vw,44px) Georgia;margin:5px 0}h2{font-size:29px}
+header,form,section,nav,.row,aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.toolbar{justify-content:space-between}
+button,input,select{font:inherit;border:1px solid #454b4c;border-radius:8px;color:inherit;background:#252a2b;padding:8px 12px;max-width:100%}
+button,summary{cursor:pointer}button:hover,button.main{background:#c3edbe;color:#132019}small,summary,a,.muted{color:#b8c8c7}a{overflow-wrap:anywhere;text-underline-offset:3px}
+details{padding:14px 0;border-block:1px solid #383c3c;margin:20px 0}form,section{margin:12px 0}input[type=number]{width:96px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}
+article{display:flex;flex-direction:column;background:#202425;border-radius:12px;overflow:hidden;padding-bottom:10px;min-width:0}
+img{display:block;width:100%;height:265px;object-fit:contain;background:#101213}
+article div{padding:5px 14px}article button{padding:5px 9px;font-size:14px}
+article .title{font:normal 21px/1.22 Georgia;padding-top:14px;overflow-wrap:anywhere}
+article .actions{margin-top:auto;display:flex;gap:6px;padding-top:12px;flex-wrap:wrap}
+article .actions button:first-child{flex:1}
+nav{margin:20px 0}#notice{color:#c3edbe}#sources a{flex:1}small{letter-spacing:0.4px}
+#themes{margin:20px 0 14px;gap:9px}
+#themes a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;padding:9px 14px;color:#e1e5da;border-radius:7px}
+#themes>a,.theme{border:1px solid #3b4444;border-radius:8px}
+.theme{position:relative;display:flex;max-width:100%}
+#themes .theme>a{border-radius:7px 0 0 7px;min-width:0}
+#themes a:hover,#themes a[aria-current],.theme.selected,.theme:has([aria-expanded=true]){background:#24392e;border-color:#749e81;color:#cff9c5}
+#themes .selected>a{color:inherit}
+.theme button{border:0;border-radius:0 7px 7px 0;padding:0 13px;border-left:1px solid #45564c;background:transparent}
+.theme button:hover,.theme button[aria-expanded=true]{background:#344f40;color:#cff9c5}
+.theme button::before{display:block;content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.theme button[aria-expanded=true]::before{transform:translateY(2px) rotate(225deg)}
+.artists{position:absolute;top:calc(100% + 6px);left:0;width:max-content;max-width:min(310px,calc(100vw - 32px));min-width:min(210px,calc(100vw - 32px));max-height:40vh;overflow:auto;z-index:2;padding:5px;background:#202725;border:1px solid #45564c;border-radius:12px;box-shadow:0 10px 30px #0007}
+#themes .artists a[aria-current]{background:#354f40}
+#themes span{margin-left:14px;color:#abc2b8;font-size:13px;font-variant-numeric:tabular-nums}
+#themes strong{font-size:12px;line-height:1;text-transform:uppercase;letter-spacing:1.5px;color:#96ae9f;margin-right:6px}
+#rotation{font-size:14px}#stats{color:#b8c8c7}.eyebrow{letter-spacing:2px;font-size:11px}
+#browse{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#search{width:190px}.active{color:#c3edbe}
+.desktop{margin:24px 0 12px}
+.desktop h2{font-size:25px}
+#screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:14px;margin:10px 0}
+.monitor{display:grid;grid-template-columns:46% 1fr;align-items:center;border:1px solid #343a3a;background:#1c2021;border-radius:12px;overflow:hidden}
+.monitor .frame{display:block;border:none;border-radius:0;background:#0e1011;padding:0;cursor:zoom-in;height:100%;min-height:148px;position:relative}
+.frame img{position:absolute;inset:0;object-fit:contain;height:100%;background:none}
+.frame:hover img{filter:brightness(1.1)}
+.monitor .caption{padding:16px;overflow-wrap:anywhere;min-width:0}
+.monitor strong{display:block;font-size:14px}
+.monitor small{font-size:12px}
+.monitor .work{font:normal 20px/1.2 Georgia;margin:12px 0 6px}
+.monitor a{font-size:13px;color:#c3edbe}
+.coordination{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:15px}
+.coordination label{display:flex;flex-wrap:wrap;align-items:center;gap:9px;font-size:14px;cursor:pointer}
+.coordination input[type=checkbox]{margin:0;accent-color:#b8efb1;width:18px;height:18px}
+.monitor .links{display:flex;gap:4px 14px;flex-wrap:wrap}
+.monitor .links a:last-child{color:#efeee7}
+.monitor .work{margin:8px 0}
+.caption-note{display:block;color:#c9cfce;margin:0 0 8px;line-height:1.4}
+#pairHint{display:block;font-size:13px;margin-top:7px}
+dialog{background:#161919;border:1px solid #454b4c;border-radius:14px;color:inherit;max-width:94vw;padding:12px}
+dialog::backdrop{background:#000c}
+dialog img{width:auto;height:auto;max-width:88vw;max-height:62vh;margin:auto}
+dialog .row{justify-content:space-between;margin-top:10px}
+dialog{width:min(1100px,94vw);max-height:94vh;padding:18px;overflow:auto}
+dialog h2{font-size:23px;overflow-wrap:anywhere}
+dialog p{margin:6px 0;overflow-wrap:anywhere}
+dialog .metadata{font-size:14px;color:#c2cac9}
+dialog details{margin:14px 0 0;padding:10px 0;border-bottom:0}
+#edit label{display:grid;gap:4px;font-size:13px}
+#edit{display:grid;gap:10px;margin-bottom:0}
+#edit input{width:100%;min-width:0;font-size:15px}
+#editStatus{color:#c3edbe}
+#largeLink{color:#c3edbe;font-size:15px}
+@media(max-width:480px){.monitor{grid-template-columns:40% 1fr}.monitor .caption{padding:12px}.monitor .work{font-size:18px}.coordination label{max-width:100%}}
+@media(max-width:570px){#themes strong{width:100%}#themes a{padding:7px 10px}#search{width:150px}#sources section{display:block}#sources small{display:block;margin:5px 0}}
+.languages{display:flex;gap:10px 18px;flex-wrap:wrap;margin:6px 0 14px}
+.languages label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#b8c8c7;font-size:14px}
+.languages select{font-size:14px;padding:6px 10px}
+:lang(zh) .title,:lang(zh) .work,body:lang(zh) h2{font-family:"Noto Serif CJK TC",serif}
+:lang(zh) article .title{font-size:20px}
+#editingLanguage{color:#c3edbe}
+[hidden]{display:none!important}
+.between{justify-content:space-between}
+.modes{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border:1px solid #3b4444;border-radius:10px;background:#0e1212}
+.modes label{cursor:pointer;font-size:14px;padding:7px 12px;border-radius:7px;color:#b8c8c7;position:relative}
+.modes input{position:absolute;opacity:0;width:1px;height:1px}
+.modes label:has(:checked){background:#c3edbe;color:#132019}
+.modes label:has(:focus-visible){outline:2px solid white}
+.modes:has(:disabled){opacity:.65}
+.detect{gap:14px;margin:8px 0 14px;color:#b8c8c7;font-size:14px}
+#arrangement{position:relative;flex:none}
+#arrangement span{position:absolute;display:grid;place-items:center;background:#25372f;border:1.5px solid #8baa98;color:#d2f4cd;border-radius:4px;font-size:13px;font-weight:bold}
+#arrangement span.primary{border-color:#c3edbe;background:#364f40}
+#rescan,.choose{font-size:13px;padding:5px 10px}
+#rescan{background:transparent;color:#c3edbe}
+#rescan:hover{background:#24392e}
+#screenNote{display:block;color:#f6d395}
+.screenNo{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#c3edbe;color:#132019;font-weight:700;margin-right:7px;font-size:14px}
+.monitor .caption small{display:block;margin-top:4px}
+.monitor .choose{margin-top:11px}
+.monitor .empty{display:grid;place-items:center;color:#b8c8c7;background:#101415;align-self:stretch}
+#picker{width:min(770px,94vw);padding:22px}
+#picker h2{font-size:24px}
+#crops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;margin:16px 0}
+.crop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border:1px solid #454b4c;background:#1c2222;border-radius:10px;text-align:center;font-size:14px;min-width:0;overflow-wrap:anywhere}
+.crop small{font-size:12px}
+button.crop:hover small{color:inherit}
+button.crop strong{font-weight:600}
+button.crop .screenNo{background:#304b3f;color:#d4f8cf}
+.sample{container-type:size;width:100%;height:184px;background:#101414;display:grid;place-items:center;border-radius:6px}
+.sample img,article img.fitted{object-fit:cover;max-width:100%;max-height:100%;margin:auto}
+article .sample{height:265px;padding:0;border-radius:0}
+#pickTitle{overflow-wrap:anywhere}
+#pickHelp,#pickNote,#targetBar{font-size:14px}
+#pickNote{color:#f6d395}
+#targetBar{position:sticky;top:8px;padding:10px 14px;background:#22392f;color:#d6f6d0;border:1px solid #618b74;border-radius:10px;margin-bottom:14px;z-index:1}
+#targetBar button{font-size:13px;padding:5px 10px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);border-radius:10px;background:#d6f6d0;color:#132019;padding:10px 16px;z-index:4;max-width:92vw;box-shadow:0 5px 24px #0006;pointer-events:none;width:max-content;text-align:center}
+@media(max-width:480px){.modes label{padding:7px;font-size:13px}.detect{gap:9px}.monitor .caption{padding:10px}.monitor .frame{min-height:138px}#picker{padding:14px}.sample{height:128px}}
+</style>
+<header><div><small class="eyebrow">LOCAL COLLECTION</small><h1>Wallpaper Sync</h1></div>
+<div class="row"><button id="download">Download new images</button><button class="main" id="next">Change wallpaper</button></div></header>
+<div class="row"><span id="rotation" class="muted"></span><span id="notice" role="status"></span></div>
+<div class="languages">
+<label>Language <select id="language"><option value="en" lang="en">English</option><option value="zh-Hant" lang="zh-Hant">繁體中文</option><option value="zh-Hans" lang="zh-Hans">简体中文</option></select></label>
+<label>Descriptions <select id="captionLanguage"><option value="auto">Same as interface</option><option value="en" lang="en">English</option><option value="zh-Hant" lang="zh-Hant">繁體中文</option><option value="zh-Hans" lang="zh-Hans">简体中文</option></select></label>
+</div>
+<div class="desktop" role="region" aria-label="Current wallpaper">
+<div class="row between"><h2>Current wallpaper</h2>
+<div class="modes" role="radiogroup" aria-label="Wallpaper layout">
+<label><input name="displayMode" type="radio" value="auto">Separate wallpapers</label>
+<label><input name="displayMode" type="radio" value="shared">Same wallpaper</label>
+</div></div>
+<div class="row detect">
+<div id="arrangement" aria-hidden="true"></div>
+<span id="detected"></span><button id="rescan">Rescan</button>
+<span id="displayHelp"></span>
+</div>
+<small id="screenNote"></small>
+<div id="screens"></div>
+<div class="coordination">
+<label>Rotation theme <select id="rotationTheme"></select></label>
+<label><input type="checkbox" id="sameTheme" aria-describedby="pairHint">One theme across monitors</label>
+<label id="sharedOptions" hidden>Shared rotation <select id="sharedOrientation"><option value="shared">Any orientation</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
+<label><input type="checkbox" id="captions">Show descriptions on wallpaper</label>
+<label><input type="checkbox" id="menu">Details in top bar</label>
+</div>
+<span id="pairHint" class="muted"></span>
+</div>
+<dialog id="picker" aria-labelledby="pickTitle" aria-describedby="pickHelp">
+<div class="row between"><h2 id="pickTitle"></h2><button id="closePicker">Cancel</button></div>
+<p id="pickHelp" class="muted"></p>
+<button id="unpair" hidden>Turn off one theme</button>
+<div id="crops"></div>
+<p id="pickNote" role="status"></p>
+<div class="row between"><button id="match">Auto match</button><button class="main" id="all">Use on all screens</button></div>
+</dialog>
+<dialog id="large" aria-labelledby="largeTitle">
+<img alt="">
+<div class="row"><h2 id="largeTitle"></h2><div class="row"><button id="useLarge" class="main">Set wallpaper…</button><button id="closeLarge">Close</button></div></div>
+<p id="largeAuthor"></p><p id="largeNote"></p>
+<p class="metadata" id="largeCredit"></p>
+<p class="metadata" id="largeContext"></p>
+<div class="row"><a id="largeLink" target="_blank" rel="noopener noreferrer">View details ↗</a><span id="originalLink"></span></div>
+<details id="editBox"><summary>Edit description &amp; link</summary>
+<form id="edit"><small id="editingLanguage"></small>
+<label>Display title<input name="title" maxlength="140"></label>
+<label>Short description<input name="note" maxlength="240" placeholder="A scene, place or detail you want to remember"></label>
+<label>Details link<input type="url" name="link" maxlength="2048" placeholder="https://…"></label>
+<small>Saved locally. Leave a field blank to use the original information. Long text is shortened on the desktop.</small>
+<div class="row"><button class="main">Save description</button><span role="status" id="editStatus"></span></div>
+</form></details>
+</dialog>
+<details><summary>Sources &amp; rotation settings</summary>
+<div id="sources"></div>
+<div class="row" id="starter" hidden>
+<button id="addMonet">Add open-access Monet collection</button>
+<small>Add museum sources, then choose Download new images.</small>
+</div>
+<form id="add">
+<input type="url" required name="v" aria-label="Gallery URL" placeholder="Gallery URL">
+<input name="category" list="categories" aria-label="Theme" placeholder="Theme, e.g. Art" maxlength="60">
+<datalist id="categories"><option>Art</option><option>Photography</option></datalist>
+<input name="artist" aria-label="Artist" placeholder="Artist / credit" maxlength="100">
+<label><input type="checkbox" name="js"> Render JavaScript</label><button>Add source</button></form>
+<form id="settings"><label>Minutes <input type="number" min="1" max="10080" name="minutes"></label>
+<label>Long edge <input type="number" name="long"></label><label>Short edge <input type="number" name="short"></label>
+<label><input type="checkbox" name="fallback"> Allow 2560 × 1440 landscape fallback</label><button>Save</button></form>
+<button id="backup">Back up configuration</button> <span>Refresh daily · 5 GB library limit</span></details>
+<aside id="themes" aria-label="Themes"></aside>
+<nav class="toolbar"><div id="browse"><h2 id="heading">All themes</h2><span id="stats"></span></div>
+<div class="row">
+<input id="search" type="search" placeholder="Search library" aria-label="Search library">
+<select id="filter" aria-label="Filter"><option>Library</option><option>Landscape</option><option>Portrait</option><option>Favourites</option><option>Blacklist</option></select>
+<button id="restrict">Rotate this theme</button>
+</div></nav>
+<div id="targetBar" class="row between" hidden><span></span><button>Cancel</button></div>
+<main></main>
+<div id="toast" role="status" hidden></div>
+<script nonce="NONCE">
+const $=s=>document.querySelector(s), make=(t,text)=>{let e=document.createElement(t);e.textContent=text;return e};
+const translations=fetch('/languages.json').then(r=>r.json());
+let lexicon={},lang='en';
+const t=(source,...args)=>(Object.hasOwn(lexicon,source)?lexicon[source]:String(source??'')).replace(/\{(\d+)\}/g,(_,i)=>args[i]??'');
+const nameOf=path=>path.length?path.map(label=>t(label)).join(' › '):t('All themes');
+const languageName=code=>[...$('#language').options].find(o=>o.value===code)?.textContent||code;
+function sourceStatus(value){
+ const n=value.match(/^(\d+) candidates · (\d+) attempted · (\d+) errors$/);
+ if(n)return t('{0} candidates · {1} attempted · {2} errors',...n.slice(1));
+ return t(value)
+}
+// Capture static labels once. Keep data keys, filter values and URL fragments stable.
+const labels=[];
+for(const o of document.querySelectorAll('option:not([value])'))o.value=o.textContent;
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while(walker.nextNode()){
+ const node=walker.currentNode,text=node.data.trim();
+ if(!text||node.parentElement.closest('script,option[lang]'))continue;
+ const original=node.data;
+ labels.push(()=>node.data=original.replace(text,()=>t(text)))
+}
+for(const el of document.querySelectorAll('[aria-label],[placeholder]')){
+ for(const attr of ['aria-label','placeholder']){
+  const original=el.getAttribute(attr);
+  if(original)labels.push(()=>el.setAttribute(attr,t(original)))
+ }
+}
+async function localize(settings){
+ const languages=await translations;
+ const code=settings.language||'en';
+ const desc=settings.caption_language||'auto';
+ $('#language').value=code;
+ $('#captionLanguage').value=desc;
+ if(document.documentElement.lang!==code||!document.body.dataset.localized){
+  lang=code;lexicon=languages[lang]||{};
+  document.documentElement.lang=lang;
+  labels.forEach(render=>render());
+  document.body.dataset.localized='1'
+ }
+}
+for(const id of ['language','captionLanguage'])$('#'+id).onchange=async()=>{
+ const controls=[$('#language'),$('#captionLanguage')];
+ const [language,caption_language]=controls.map(el=>el.value);
+ controls.forEach(el=>el.disabled=true);
+ try{
+  $('#notice').textContent=t('Updating…');
+  await post('language',{language,caption_language},'Language saved.')
+ }finally{controls.forEach(el=>el.disabled=false)}
+};
+const key=path=>'#'+path.map(encodeURIComponent).join('/');
+const matches=(r,path)=>(!path.length||path[0]===r.category)&&(!path[1]||path[1]===r.artist);
+function button(text,fn){let b=make('button',t(text));b.onclick=fn;return b}
+function link(text,url){let e=make('a',text);e.href=url;e.target='_blank';e.rel='noreferrer';return e}
+async function post(path,data={},msg='Saved'){
+ try{
+  const r=await fetch('/'+path,{method:'POST',headers:{'X-Token':'NONCE'},body:JSON.stringify(data)});
+  await load();
+  $('#notice').textContent=t(r.ok?msg:r.status===403?'Reload the page to reconnect.':r.statusText);
+  return r.ok
+ }catch{$('#notice').textContent=t('Could not reach Wallpaper Sync. Reload to reconnect.');return false}
+}
+let state,first=true,selected=[];
+function detailLabel(r){
+ if(r.details.custom.link)return t('View details ↗');
+ if(r.institution)return t('Museum record ↗');
+ return t('View source ↗')
+}
+function openWork(r,screen=null){
+ const d=r.details,form=$('#edit');
+ form.dataset.file=r.file;
+ form.dataset.language=d.language;
+ for(const id of ['largeTitle','largeAuthor','largeNote'])$('#'+id).lang=d.language;
+ $('#editingLanguage').textContent=t('Editing in {0}',languageName(d.language));
+ $('#large img').src=screen?.preview||'/preview/'+r.file;
+ $('#large img').alt=d.title;
+ $('#largeTitle').textContent=d.title;
+ $('#useLarge').hidden=r.flag==='blocked';
+ $('#useLarge').onclick=()=>{$('#large').close();pickWallpaper(r)};
+ $('#largeAuthor').textContent=d.byline;
+ $('#largeNote').textContent=d.note;
+ $('#largeCredit').textContent=[r.credit,r.accession,t(r.rights)].filter(Boolean).join(' · ');
+ $('#largeContext').textContent=[d.original_note?t(r.institution?'Local description · Original title in museum record':'Local caption · Not an official title'):'',screen?.model,screen?.connector,r.w+' × '+r.h,r.title?'':r.url.split('?')[0].split('/').pop()].filter(Boolean).join(' · ');
+ $('#largeLink').href=d.link;
+ $('#largeLink').hidden=!d.link;
+ $('#largeLink').textContent=detailLabel(r);
+ $('#originalLink').replaceChildren();
+ if(d.link!==r.source)$('#originalLink').append(link(t('Original source ↗'),r.source));
+ for(const name of ['title','note','link'])form.elements[name].value=d.custom[name]||'';
+ form.elements.title.placeholder=d.original_title;
+ form.elements.note.placeholder=d.original_note||t('A scene, place or detail you want to remember');
+ form.elements.link.placeholder=r.source;
+ $('#editBox').open=false;$('#editStatus').textContent='';
+ if(!$('#large').open)$('#large').showModal();
+ $('#large').scrollTop=0
+}
+$('#edit').onsubmit=async e=>{
+ e.preventDefault();
+ const form=e.target,v=form.dataset.file;
+ $('#editStatus').textContent=t('Saving…');
+ const ok=await post('details',{v,language:form.dataset.language,...Object.fromEntries(new FormData(form))},'Description saved.');
+ if(!$('#large').open||form.dataset.file!==v)return;
+ if(!ok){$('#editStatus').textContent=$('#notice').textContent;return}
+ openWork(state.images.find(r=>r.file===v),state.desktop.find(s=>s.file===v))
+};
+let choosing=null,applying=false,toastTimer;
+const shared=()=> (state.settings.mode||'auto')!=='auto';
+const monitors=()=>[...state.monitors].sort((a,b)=>a.number-b.number);
+const screenName=d=>t('Screen {0}',d.number)+' · '+d.model;
+const badge=d=>{const n=make('span',d.number);n.className='screenNo';return n};
+function screenInfo(d){
+ const [w,h]=d.pixels;
+ return [d.primary?t('Primary'):'',d.mirrored?t('Mirrored'):'',w+' × '+h,t(w>=h?'Landscape':'Portrait')].filter(Boolean).join(' · ')
+}
+function toast(message){
+ clearTimeout(toastTimer);
+ $('#toast').textContent=message;$('#toast').hidden=false;
+ toastTimer=setTimeout(()=>$('#toast').hidden=true,3800)
+}
+function showLayout(list){
+ const map=$('#arrangement');
+ map.replaceChildren();map.hidden=!list.length;
+ $('#detected').textContent=list.length===1?t('1 screen detected'):t('{0} screens detected',list.length);
+ if(!list.length)return;
+ const width=Math.max(...list.map(({rect:[x,y,w]})=>x+w));
+ const height=Math.max(...list.map(({rect:[x,y,w,h]})=>y+h));
+ const scale=Math.min(154/width,58/height);
+ map.style.width=width*scale+'px';map.style.height=height*scale+'px';
+ for(const d of list){
+  const [x,y,w,h]=d.rect, shape=make('span',d.number);
+  if(d.primary)shape.className='primary';
+  Object.assign(shape.style,{left:x*scale+'px',top:y*scale+'px',width:w*scale+'px',height:h*scale+'px'});
+  shape.title=screenName(d)+' · '+screenInfo(d);
+  map.append(shape)
+ }
+}
+function showDesktop(){
+ const screens=$('#screens'),list=monitors();
+ const snapshot=JSON.stringify([lang,list,state.desktop,state.desktop_note,state.settings.captions,shared(),state.desktop.map(d=>state.images.find(r=>r.file===d.file))]);
+ if(screens.dataset.snapshot===snapshot)return;
+ screens.dataset.snapshot=snapshot;
+ showLayout(list);
+ $('#screenNote').textContent=t(state.desktop_note);
+ $('#displayHelp').textContent=!list.length?'':shared()
+  ?t('One image fills every screen. Each screen has its own crop.')
+  :list.length===1?t('New screens appear automatically.'):t('Select Use… in the gallery to preview each screen.');
+ screens.replaceChildren();
+ for(const d of list){
+  const screen=state.desktop.find(c=>c.connector===d.connector);
+  const r=screen&&state.images.find(i=>i.file===screen.file);
+  const label=d.model+' · '+d.connector;
+  const box=make('div','');box.className='monitor';
+  const frame=r?button('',()=>openWork(r,screen)):make('div',t('No preview'));
+  const caption=make('div','');caption.className='caption';
+  const name=make('strong','');name.append(badge(d),label);
+  caption.append(name,make('small',screenInfo(d)));
+  if(r){
+   const title=r.details.title;
+   frame.className='frame';frame.setAttribute('aria-label',t('Enlarge {0} wallpaper',label));
+   const img=new Image();img.src=screen.preview;img.alt=title;img.width=d.rect[2];img.height=d.rect[3];frame.append(img);
+   const work=make('div',title);work.className='work';work.lang=r.details.language;caption.append(work);
+   const path=[r.category,r.artist],a=make('a',nameOf(path));a.href=key(path);
+   if(state.settings.captions&&r.details.note){
+    const note=make('small',r.details.note);note.className='caption-note';note.lang=r.details.language;caption.append(note)
+   }
+   const links=make('div','');links.className='links';links.append(a);
+   if(r.details.link)links.append(link(detailLabel(r),r.details.link));
+   caption.append(links);
+   if(!shared()&&list.length>1){
+    const b=button('Choose wallpaper',()=>chooseFor(d));b.className='choose';
+    b.setAttribute('aria-label',t('Choose for {0}',screenName(d)));caption.append(b)
+   }
+  }else frame.className='empty';
+  box.append(frame,caption);screens.append(box)
+ }
+}
+function layoutControls(){
+ const mode=state.settings.mode||'auto',multi=state.monitors.length>1;
+ for(const input of document.querySelectorAll('[name=displayMode]')){
+  input.checked=input.value===(shared()?'shared':'auto');
+  input.disabled=!state.monitors.length||applying
+ }
+ $('#sharedOptions').hidden=!shared();
+ $('#sharedOrientation').value=shared()?mode:'shared';
+ $('#sharedOrientation').disabled=applying||!state.monitors.length;
+ $('#sameTheme').parentElement.hidden=shared()||!multi;
+ $('#next').disabled=applying||!state.monitors.length||!state.images.some(image=>image.file&&image.flag!=='blocked');
+}
+async function setDisplayMode(v){
+ if(applying)return;
+ applying=true;
+ $('#notice').textContent=t('Updating…');
+ try{
+  for(const c of document.querySelectorAll('[name=displayMode],#sharedOrientation,#next'))c.disabled=true;
+  await post('display-mode',{v,display_token:state.display_token},state.desktop.length?'Wallpaper layout updated.':'Saved for the next change.')
+ }finally{applying=false;layoutControls()}
+}
+for(const input of document.querySelectorAll('[name=displayMode],#sharedOrientation'))input.onchange=e=>setDisplayMode(e.target.value);
+$('#rescan').onclick=async e=>{
+ const b=e.target;b.disabled=true;
+ try{await load();$('#notice').textContent=t('Screens refreshed.')}
+ catch{$('#notice').textContent=t('Could not reach Wallpaper Sync. Reload to reconnect.')}
+ finally{b.disabled=false}
+};
+function chooseFor(d){
+ choosing=d;
+ draw();
+ $('#themes').scrollIntoView({block:'start'});
+ $('#targetBar button').focus({preventScroll:true})
+}
+$('#targetBar button').onclick=()=>{choosing=null;draw()};
+function fittedImage(img,d){
+ const sample=make('div',''),[, ,w,h]=d.rect;
+ sample.className='sample';
+ // Size a crop within the preview without stretching the source.
+ img.style.width='min(100cqw,'+100*w/h+'cqh)';
+ img.style.height='min(100cqh,'+100*h/w+'cqw)';
+ img.className='fitted';
+ sample.append(img);return sample
+}
+function canKeepOthers(r,d){
+ return !state.settings.same_theme||state.desktop.every(card=>{
+  if(card.connector===d.connector)return true;
+  const other=state.images.find(i=>i.file===card.file);
+  return other&&other.artist===r.artist&&other.category===r.category
+ })
+}
+async function applyWallpaper(v,target,token){
+ if(applying)return;
+ applying=true;layoutControls();
+ const dlg=$('#picker');
+ $('#notice').textContent=$('#pickNote').textContent=t('Updating…');
+ try{
+  const ok=await post('rotate',{v,target,display_token:token},'Wallpaper changed');
+  if(ok){
+   if(dlg.open)dlg.close();
+   if(choosing){choosing=null;draw()}
+  }
+  if(dlg.open)$('#pickNote').textContent=$('#notice').textContent;
+  else toast($('#notice').textContent)
+ }finally{applying=false;layoutControls()}
+}
+function pickWallpaper(r,direct=null){
+ const list=monitors(),token=state.display_token;
+ if(!list.length){toast(t('No active screens detected.'));return}
+ const apply=target=>applyWallpaper(r.file,target,token);
+ if(list.length===1)return apply('all');
+ if(direct&&canKeepOthers(r,direct))return apply(direct.connector);
+ const dlg=$('#picker'),crops=$('#crops');
+ $('#pickTitle').textContent=r.details.title;
+ $('#pickTitle').lang=r.details.language;
+ $('#pickNote').textContent='';
+ $('#pickHelp').textContent=shared()?t('One image fills every screen. Each screen has its own crop.')
+  :!state.desktop.length?t('Set all screens first to enable individual changes.')
+  :list.some(d=>!canKeepOthers(r,d))?t('One theme is on. Auto match changes the other screens to the same artist. Turn it off to change just one screen.')
+  :t('Select a preview to change only that screen. Auto match also picks images for the other screens.');
+ $('#unpair').hidden=shared()||!state.desktop.length||list.every(d=>canKeepOthers(r,d));
+ $('#unpair').onclick=async()=>{
+  if(applying)return;
+  applying=true;
+  try{
+   if(await post('same-theme',{v:false})&&dlg.open)pickWallpaper(r)
+  }finally{applying=false;layoutControls()}
+ };
+ crops.replaceChildren();
+ for(const d of list){
+  const individual=!shared()&&state.desktop.length&&canKeepOthers(r,d);
+  const card=individual?button('',()=>apply(d.connector)):make('div','');
+  card.className='crop';
+  const name=make('strong','');name.append(badge(d),d.model+' · '+d.connector);
+  const img=new Image();img.src='/preview/'+r.file;img.alt='';
+  card.append(fittedImage(img,d),name,make('small',screenInfo(d)));
+  if(individual)card.append(make('strong',t('Use on {0}',d.number)));
+  crops.append(card)
+ }
+ $('#match').hidden=shared();
+ $('#match').onclick=()=>apply('auto');
+ $('#all').textContent=t(shared()?'Use on all screens':'Use on all once');
+ $('#all').onclick=()=>apply('all');
+ if(!dlg.open)dlg.showModal()
+}
+$('#closePicker').onclick=()=>$('#picker').close();
+$('#picker').onclick=e=>{if(e.target===$('#picker'))$('#picker').close()};
+$('#closeLarge').onclick=()=>$('#large').close();
+$('#large').onclick=e=>{if(e.target===$('#large'))$('#large').close()};
+async function load(data){
+ const incoming=data||await (await fetch('/state')).json();
+ if(state&&state.display_token!==incoming.display_token){
+  if(!applying&&(choosing||$('#picker').open)){
+   $('#picker').close();toast(t('Screens or wallpapers changed. Please choose again.'))
+  }
+  choosing=null
+ }
+ state=incoming;let s=state.settings;
+ await localize(s);
+ layoutControls();
+ showDesktop();
+ if(first){
+  for(let [k,v] of Object.entries({minutes:30,long:3840,short:2160}))$('#settings').elements[k].value=s[k]??v;
+  $('#settings').elements.fallback.checked=!!s.fallback;first=false
+ }
+ $('#starter').hidden=!state.monet_sources_available;
+ $('#download').disabled=!state.sources.length;
+ $('#sources').replaceChildren();
+ for(let {url,artist,category,museum} of state.sources){
+  let el=make('section','');
+  el.append(link(nameOf([category,artist])+' · '+t(museum||url),url),make('small',sourceStatus(s['note'+url]||'')),button('Remove',()=>post('remove',{v:url})));
+  $('#sources').append(el)
+ }
+ draw()
+}
+const themes=$('#themes');
+function closeArtists(){
+ const trigger=themes.querySelector('button[aria-expanded=true]');
+ if(trigger){
+  trigger.setAttribute('aria-expanded','false');
+  trigger.nextElementSibling.hidden=true
+ }
+ return trigger
+}
+function openArtists(trigger){
+ closeArtists();
+ trigger.setAttribute('aria-expanded','true');
+ const list=trigger.nextElementSibling;
+ list.hidden=false;
+ list.style.left='0';
+ const bounds=list.getBoundingClientRect();
+ list.style.left=Math.min(0,document.documentElement.clientWidth-16-bounds.right)+'px';
+ if(bounds.bottom>window.innerHeight-12)list.scrollIntoView({block:'nearest'})
+}
+themes.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  closeArtists()?.focus()
+ }else if(e.key==='ArrowDown'){
+  const trigger=e.target.closest('.theme')?.querySelector('button');
+  if(!trigger)return;
+  e.preventDefault();
+  if(trigger.getAttribute('aria-expanded')==='false')openArtists(trigger);
+  (e.target.closest('.artists')&&e.target.nextElementSibling||trigger.nextElementSibling.firstElementChild).focus()
+ }else if(e.key==='ArrowUp'&&e.target.closest('.artists')){
+  e.preventDefault();
+  (e.target.previousElementSibling||e.target.closest('.artists').lastElementChild).focus()
+ }
+});
+for(const event of ['click','focusin'])document.addEventListener(event,e=>{
+ if(!e.target.closest('.theme')||event==='click'&&e.target.closest('a'))closeArtists()
+});
+function showThemes(paths,images){
+ const counts=new Map();
+ for(const r of images){
+  if(r.flag==='blocked')continue;
+  for(const p of [[],[r.category],[r.category,r.artist]]){
+   const href=key(p);
+   counts.set(href,(counts.get(href)||0)+1)
+  }
+ }
+ const signature=JSON.stringify([lang,selected,[...paths.keys()],[...counts]]);
+ if(themes.dataset.signature===signature)return;
+ themes.dataset.signature=signature;
+ function tab(path){
+  const href=key(path);
+  const a=make('a',t(path.at(-1)||'All themes'));
+  a.href=href;a.append(make('span',counts.get(href)||0));
+  if(href===key(selected))a.setAttribute('aria-current','page');
+  return a
+ }
+ themes.replaceChildren(make('strong',t('Themes')),tab([]));
+ const entries=[...paths.values()].sort((a,b)=>nameOf(a).localeCompare(nameOf(b),lang));
+ for(const [category] of entries.filter(p=>p.length===1)){
+  const children=entries.filter(p=>p.length===2&&p[0]===category);
+  if(!children.length){themes.append(tab([category]));continue}
+  const group=make('div',''),trigger=make('button',''),list=make('div','');
+  group.className='theme';
+  group.classList.toggle('selected',category===selected[0]);
+  list.className='artists';list.id='artists-'+themes.childElementCount;list.hidden=true;
+  list.append(...children.map(tab));
+  trigger.setAttribute('aria-label',t('Artists in {0}',t(category)));
+  trigger.setAttribute('aria-controls',list.id);
+  trigger.setAttribute('aria-expanded','false');
+  trigger.onclick=()=>list.hidden?openArtists(trigger):closeArtists();
+  group.append(tab([category]),trigger,list);
+  themes.append(group)
+ }
+}
+function draw(){
+ if(!state)return;
+ const images=state.images.filter(i=>i.file);
+ const paths=new Map([['#',[]]]);
+ for(const r of images){
+  const category=[r.category];
+  paths.set(key(category),category);
+  if(r.artist)paths.set(key([r.category,r.artist]),[r.category,r.artist]);
+ }
+ selected=paths.get(location.hash)||[];
+ showThemes(paths,images);
+ const rotating=JSON.parse(state.settings.rotation_theme||'[]');
+ const select=$('#rotationTheme');
+ const options=[...paths.values()].sort((a,b)=>a.length-b.length||nameOf(a).localeCompare(nameOf(b)));
+ if(!paths.has(key(rotating)))options.push(rotating);
+ if(select.dataset.options!==JSON.stringify([lang,options])){
+  select.replaceChildren(...options.map(path=>new Option(nameOf(path),JSON.stringify(path))));
+  select.dataset.options=JSON.stringify([lang,options])
+ }
+ select.value=JSON.stringify(rotating);
+ $('#sameTheme').checked=!!state.settings.same_theme;
+ $('#captions').checked=!!state.settings.captions;
+ $('#menu').checked=!!state.settings.menu;
+ $('#pairHint').textContent=shared()?t('All screens change together on every rotation.')
+  :state.monitors.length<2?''
+  :rotating.length===2?t('Rotation is pinned to {0}.',nameOf(rotating))
+  :state.settings.same_theme?t('Each change picks one artist for all screens and matches each monitor’s orientation.')
+  :t('Screens can use different artists. Enable this option to pair them on the next change.');
+ $('#rotation').textContent=t('Rotating · {0} · Every {1} min',nameOf(rotating),state.settings.minutes||30);
+ $('#restrict').hidden=key(rotating)===key(selected);
+ $('#restrict').textContent=t(selected.length?'Rotate this theme':'Rotate all themes');
+ $('#heading').textContent=selected.length===2?t(selected[1])
+  :selected[0]==='Art'?t('All art')
+  :selected[0]==='Photography'?t('All photography'):nameOf(selected);
+ let f=$('#filter').value,main=$('main'),query=$('#search').value.trim().toLowerCase();
+ $('#targetBar').hidden=!choosing;
+ if(choosing)$('#targetBar span').textContent=t('Choosing for {0} · Cropped previews',screenName(choosing));
+ main.replaceChildren();
+ for(const r of images){
+  const {file:v,flag,artist,url,source,w,h,title,year,category,institution,credit,rights,accession}=r;
+  if(!matches(r,selected)||(flag==='blocked')!==(f==='Blacklist')||f==='Favourites'&&flag!=='star'||f==='Landscape'&&w<h||f==='Portrait'&&w>=h)continue;
+  if(query&&![title,r.details.title,r.details.note,artist,t(artist),r.details.artist,year,institution,t(institution),category,t(category),accession,url].join(' ').toLowerCase().includes(query))continue;
+  let card=make('article',''),img=new Image();img.loading='lazy';img.src='/preview/'+v;img.alt=r.details.title||artist;
+  const inUse=state.desktop.filter(d=>d.file===v).map(d=>d.number);
+  if(inUse.length)card.className='active';
+  let info=make('div','');info.append(link(r.details.artist,source),' · ',link(w+' × '+h,url),inUse.length?' • '+t('Screen {0}',inUse.join(', ')):'');
+  card.append(choosing?fittedImage(img,choosing):img);
+  if(title||r.details.custom.title||!institution){let label=make('div',r.details.title);label.className='title';label.lang=r.details.language;card.append(label)}
+  card.append(info);
+  if(institution){
+   const org=make('div',''),meta=make('small',[r.details.year,r.details.institution,t(rights)].filter(Boolean).join(' · '));
+   meta.title=[credit,accession].filter(Boolean).join(' · ');org.append(meta);card.append(org)
+  }
+  let actions=make('div',''),flagAs=x=>post('flag',{v,flag:x});actions.className='actions';
+  if(flag!=='blocked'){
+   const star=button(flag==='star'?'★':'☆',()=>flagAs(flag==='star'?'':'star'));star.setAttribute('aria-label',t(flag==='star'?'Remove favourite':'Favourite'));
+   const label=state.monitors.length===1?t('Use'):choosing&&canKeepOthers(r,choosing)?t('Use on {0}',choosing.number):t('Use…');
+   const use=button(label,()=>pickWallpaper(r,choosing));
+   use.disabled=!state.monitors.length;
+   actions.append(use,star)
+  }
+  actions.append(button('Details',()=>openWork(r)),button(flag==='blocked'?'Restore':lang==='en'?'Blacklist':'Block',()=>flagAs(flag==='blocked'?'':'blocked')));
+  card.append(actions);main.append(card)
+ }
+ $('#stats').textContent=t('{0} images',main.childElementCount);
+ if(!main.childElementCount){
+  const message=images.length?'No images match these filters.'
+   :state.sources.length?'Your library is empty. Choose Download new images to fetch your sources.'
+   :'Your library is empty. Add a gallery or the Monet collection in Sources & rotation settings.';
+  main.append(make('p',t(message)));
+ }
+}
+window.onhashchange=()=>{closeArtists();$('#search').value='';$('#filter').value='Library';draw()};
+$('#filter').onchange=draw;$('#search').oninput=draw;
+$('#restrict').onclick=()=>post('rotation-theme',{v:selected},'Rotation updated');
+$('#rotationTheme').onchange=e=>post('rotation-theme',{v:JSON.parse(e.target.value)},'Rotation theme saved for the next change.');
+$('#sameTheme').onchange=e=>post('same-theme',{v:e.target.checked},'Monitor preference saved for the next change.');
+for(const id of ['captions','menu'])$('#'+id).onchange=async e=>{
+ const control=e.target;control.disabled=true;
+ $('#notice').textContent=t('Updating…');
+ const label=id==='captions'?'Wallpaper descriptions':'Top bar menu';
+ const enabled=control.checked;
+ if(!await post(id,{v:enabled},label+(enabled?' enabled.':' hidden.')))control.checked=!!state.settings[id];
+ control.disabled=false
+};
+function addOrSave(id,form){
+ const data=Object.fromEntries(new FormData(form));
+ if(id==='add'){
+  for(const value of ['Art','Photography','Other'])if(data.category===t(value))data.category=value;
+  if(data.artist===t('Claude Monet'))data.artist='Claude Monet'
+ }
+ post(id,data)
+}
+for(let id of ['settings','add'])$('#'+id).onsubmit=e=>{e.preventDefault();addOrSave(id,e.target)};
+$('#next').onclick=()=>applyWallpaper('','auto',state.display_token);
+$('#addMonet').onclick=()=>post('starter-monet',{},'Monet sources added. Choose Download new images.');
+$('#download').onclick=()=>post('refresh',{},'Refresh requested. New images appear as they download.');
+$('#backup').onclick=()=>post('backup',{},'Backup saved');
+load();setInterval(async()=>{let data=await (await fetch('/state')).json();if(JSON.stringify(data)!==JSON.stringify(state))await load(data)},15000)
+</script></html>

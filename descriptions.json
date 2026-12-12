@@ -1,0 +1,392 @@
+{
+  "Monet/1992.9.1": {
+    "en": {
+      "note": "A green arch spans the pond above scattered clusters of water lilies."
+    },
+    "zh-Hant": {
+      "title": "日式拱橋",
+      "note": "綠色拱橋橫跨池面，橋下散落著一叢叢睡蓮。"
+    },
+    "zh-Hans": {
+      "title": "日式拱桥",
+      "note": "绿色拱桥横跨池面，桥下散落着一丛丛睡莲。"
+    }
+  },
+  "Monet/1983.1.26": {
+    "en": {
+      "note": "A hanging lamp lights the round table and leaves the rest of the room in shadow."
+    },
+    "zh-Hant": {
+      "title": "晚餐後的室內",
+      "note": "吊燈照亮圓桌，房間其餘角落隱入暗處。"
+    },
+    "zh-Hans": {
+      "title": "晚餐后的室内",
+      "note": "吊灯照亮圆桌，房间其余角落隐入暗处。"
+    }
+  },
+  "Monet/1985.64.27": {
+    "en": {
+      "note": "Two grassy slopes frame a pale sea dotted with small sails."
+    },
+    "zh-Hant": {
+      "title": "普爾維爾的懸崖",
+      "note": "兩片草坡之間，淡色海面上帆影點點。"
+    },
+    "zh-Hans": {
+      "title": "普尔维尔的悬崖",
+      "note": "两片草坡之间，淡色海面上帆影点点。"
+    }
+  },
+  "Monet/1958.12.1": {
+    "en": {
+      "note": "The trees almost disappear into the pearly morning light."
+    },
+    "zh-Hant": {
+      "title": "晨霧",
+      "note": "樹木的輪廓幾乎消融在珍珠色的晨光裡。"
+    },
+    "zh-Hans": {
+      "title": "晨雾",
+      "note": "树木的轮廓几乎消融在珍珠色的晨光里。"
+    }
+  },
+  "Monet/1963.10.49": {
+    "en": {
+      "note": "Blue and violet shadows gather in the carved recesses around the portal."
+    },
+    "zh-Hant": {
+      "title": "盧昂大教堂西立面",
+      "note": "藍紫色陰影落在門廊周圍層層凹入的石雕裡。"
+    },
+    "zh-Hans": {
+      "title": "鲁昂大教堂西立面",
+      "note": "蓝紫色阴影落在门廊周围层层凹入的石雕里。"
+    }
+  },
+  "Monet/1991.27.1": {
+    "en": {
+      "note": "Red flowers fill the foreground, nearly hiding the house beyond."
+    },
+    "zh-Hant": {
+      "title": "阿讓特伊的畫家花園（大理花盛開的一角）",
+      "note": "前景的紅花簇擁，幾乎遮住了後方的房屋。"
+    },
+    "zh-Hans": {
+      "title": "阿让特伊的画家花园（大丽花盛开的一角）",
+      "note": "前景的红花簇拥，几乎遮住了后方的房屋。"
+    }
+  },
+  "Monet/1990.59.1": {
+    "en": {
+      "note": "Dark boats rest on a pale beach beneath a sky of broken clouds."
+    },
+    "zh-Hant": {
+      "title": "聖阿德雷斯",
+      "note": "深色小船停在淺色海灘上，雲隙間透出天光。"
+    },
+    "zh-Hans": {
+      "title": "圣阿德雷斯",
+      "note": "深色小船停在浅色海滩上，云隙间透出天光。"
+    }
+  },
+  "Monet/1963.10.181": {
+    "en": {
+      "note": "Yellow petals fan out above a narrow vase on a red tabletop."
+    },
+    "zh-Hant": {
+      "title": "菊芋花",
+      "note": "紅色桌面上，窄口花瓶裡的金黃花瓣向四方舒展。"
+    },
+    "zh-Hans": {
+      "title": "菊芋花",
+      "note": "红色桌面上，窄口花瓶里的金黄花瓣向四方舒展。"
+    }
+  },
+  "Monet/1963.10.177": {
+    "en": {
+      "note": "Flowering grasses along the near bank echo the trees across the river."
+    },
+    "zh-Hant": {
+      "title": "維特伊的塞納河畔",
+      "note": "近岸開花的草叢與對岸的樹影遙相呼應。"
+    },
+    "zh-Hans": {
+      "title": "维特伊的塞纳河畔",
+      "note": "近岸开花的草丛与对岸的树影遥相呼应。"
+    }
+  },
+  "Monet/1963.10.183": {
+    "en": {
+      "note": "Bridge arches and distant chimneys emerge through the grey London air."
+    },
+    "zh-Hant": {
+      "title": "滑鐵盧橋，陰天",
+      "note": "灰濛濛的倫敦天色中，橋拱和遠方煙囪依稀可見。"
+    },
+    "zh-Hans": {
+      "title": "滑铁卢桥，阴天",
+      "note": "灰蒙蒙的伦敦天色中，桥拱和远方烟囱依稀可见。"
+    }
+  },
+  "Monet/1970.17.43": {
+    "en": {
+      "note": "Tall masts break the skyline and cast wavering reflections across the water."
+    },
+    "zh-Hant": {
+      "title": "停泊在盧昂塞納河上的船隻",
+      "note": "桅杆高聳入天，水面倒影隨波搖曳。"
+    },
+    "zh-Hans": {
+      "title": "停泊在鲁昂塞纳河上的船只",
+      "note": "桅杆高耸入天，水面倒影随波摇曳。"
+    }
+  },
+  "Monet/1983.1.24": {
+    "en": {
+      "note": "A moored boat and a white sail sit beside a bridge receding into the distance."
+    },
+    "zh-Hant": {
+      "title": "阿讓特伊大橋",
+      "note": "繫泊的小船與一葉白帆旁，大橋向遠處延伸。"
+    },
+    "zh-Hans": {
+      "title": "阿让特伊大桥",
+      "note": "系泊的小船与一叶白帆旁，大桥向远处延伸。"
+    }
+  },
+  "Monet/1963.10.178": {
+    "en": {
+      "note": "A seated figure blends into the pale greens under the willows."
+    },
+    "zh-Hant": {
+      "title": "柳樹下的女子",
+      "note": "柳蔭下靜坐的身影，融入一片淺綠。"
+    },
+    "zh-Hans": {
+      "title": "柳树下的女子",
+      "note": "柳荫下静坐的身影，融入一片浅绿。"
+    }
+  },
+  "Monet/1970.17.44": {
+    "en": {
+      "note": "Small boats surround a floating building beneath the bridge."
+    },
+    "zh-Hant": {
+      "title": "陰天的阿讓特伊大橋",
+      "note": "橋下的小船環繞著水上屋。"
+    },
+    "zh-Hans": {
+      "title": "阴天的阿让特伊大桥",
+      "note": "桥下的小船环绕着水上屋。"
+    }
+  },
+  "Monet/2015.19.65": {
+    "en": {
+      "note": "Sunlight filters through fine branches onto a strip of green meadow."
+    },
+    "zh-Hant": {
+      "title": "柳樹",
+      "note": "陽光穿過細密枝葉，落在一帶綠草地上。"
+    },
+    "zh-Hans": {
+      "title": "柳树",
+      "note": "阳光穿过细密枝叶，落在一带绿草地上。"
+    }
+  },
+  "Monet/1983.1.29": {
+    "en": {
+      "note": "Seen from below, the green parasol rises above a white dress caught in the wind."
+    },
+    "zh-Hant": {
+      "title": "撐陽傘的女子——莫內夫人與兒子尚",
+      "note": "從坡下仰望，綠色陽傘下的白裙隨風飄動。"
+    },
+    "zh-Hans": {
+      "title": "撑阳伞的女子——莫奈夫人与儿子尚",
+      "note": "从坡下仰望，绿色阳伞下的白裙随风飘动。"
+    }
+  },
+  "Monet/1963.10.180": {
+    "en": {
+      "note": "A cluster of trees and its reflection meet in the still water."
+    },
+    "zh-Hant": {
+      "title": "吉維尼的塞納河",
+      "note": "一叢樹木與倒影在平靜的水面相接。"
+    },
+    "zh-Hans": {
+      "title": "吉维尼的塞纳河",
+      "note": "一丛树木与倒影在平静的水面相接。"
+    }
+  },
+  "Monet/1963.10.48": {
+    "en": {
+      "note": "The towers stand in blue silhouette above streaks of sunset on the Thames."
+    },
+    "zh-Hant": {
+      "title": "英國國會大廈，日落",
+      "note": "泰晤士河映出一抹抹晚霞，襯著國會塔樓的藍色剪影。"
+    },
+    "zh-Hans": {
+      "title": "英国国会大厦，日落",
+      "note": "泰晤士河映出一抹抹晚霞，衬着国会塔楼的蓝色剪影。"
+    }
+  },
+  "Monet/1970.17.45": {
+    "en": {
+      "note": "Tall sunflowers line the sunlit path leading up to the house."
+    },
+    "zh-Hant": {
+      "title": "維特伊的畫家花園",
+      "note": "高大的向日葵沿著灑滿陽光的小徑，一路延伸到屋前。"
+    },
+    "zh-Hans": {
+      "title": "维特伊的画家花园",
+      "note": "高大的向日葵沿着洒满阳光的小径，一路延伸到屋前。"
+    }
+  },
+  "Monet/1983.1.27": {
+    "en": {
+      "note": "The bridge fades into layers of blue-green mist at dusk."
+    },
+    "zh-Hant": {
+      "title": "倫敦滑鐵盧橋，暮色",
+      "note": "黃昏時分，橋身漸漸隱入層層藍綠色薄霧。"
+    },
+    "zh-Hans": {
+      "title": "伦敦滑铁卢桥，暮色",
+      "note": "黄昏时分，桥身渐渐隐入层层蓝绿色薄雾。"
+    }
+  },
+  "Monet/1963.10.179": {
+    "en": {
+      "note": "Warm stone and cool shadows pick out the arches in the cathedral façade."
+    },
+    "zh-Hant": {
+      "title": "盧昂大教堂西立面，陽光下",
+      "note": "暖色石牆與冷色陰影勾勒出教堂正面的拱門。"
+    },
+    "zh-Hans": {
+      "title": "鲁昂大教堂西立面，阳光下",
+      "note": "暖色石墙与冷色阴影勾勒出教堂正面的拱门。"
+    }
+  },
+  "Monet/1970.17.41": {
+    "en": {
+      "note": "Patches of sunlight cross the path beneath two figures in the woods."
+    },
+    "zh-Hant": {
+      "title": "巴齊耶與卡蜜兒（《草地上的午餐》習作）",
+      "note": "林中兩人腳下的小徑灑滿斑駁日光。"
+    },
+    "zh-Hans": {
+      "title": "巴齐耶与卡蜜儿（《草地上的午餐》习作）",
+      "note": "林中两人脚下的小径洒满斑驳日光。"
+    }
+  },
+  "Monet/1970.17.42": {
+    "en": {
+      "note": "A riverside path and a row of trees draw the eye toward the distant shore."
+    },
+    "zh-Hant": {
+      "title": "阿讓特伊",
+      "note": "沿河小徑與一列樹木將視線引向遠岸。"
+    },
+    "zh-Hans": {
+      "title": "阿让特伊",
+      "note": "沿河小径与一列树木将视线引向远岸。"
+    }
+  },
+  "Monet/1983.1.25": {
+    "en": {
+      "note": "A patterned canopy falls in soft folds beside the sleeping child."
+    },
+    "zh-Hant": {
+      "title": "搖籃——卡蜜兒與畫家的兒子尚",
+      "note": "帶有花紋的帷幔垂在熟睡的孩子身旁。"
+    },
+    "zh-Hans": {
+      "title": "摇篮——卡蜜儿与画家的儿子尚",
+      "note": "带有花纹的帷幔垂在熟睡的孩子身旁。"
+    }
+  },
+  "Monet/1983.1.28": {
+    "en": {
+      "note": "Pink light outlines the arches and shimmers on the water below."
+    },
+    "zh-Hant": {
+      "title": "倫敦滑鐵盧橋，夕照",
+      "note": "粉紅色夕光勾勒出橋拱，在橋下水面閃爍。"
+    },
+    "zh-Hans": {
+      "title": "伦敦滑铁卢桥，夕照",
+      "note": "粉红色夕光勾勒出桥拱，在桥下水面闪烁。"
+    }
+  },
+  "Monet/2014.18.32": {
+    "en": {
+      "note": "Light catches the rims of the glassware beside a loaf of bread."
+    },
+    "zh-Hant": {
+      "title": "靜物：酒瓶、玻璃壺、麵包與葡萄酒",
+      "note": "麵包旁的玻璃器皿映出一道道明亮的邊線。"
+    },
+    "zh-Hans": {
+      "title": "静物：酒瓶、玻璃壶、面包与葡萄酒",
+      "note": "面包旁的玻璃器皿映出一道道明亮的边线。"
+    }
+  },
+  "Monet/1963.10.182": {
+    "en": {
+      "note": "The palace façade dissolves into blue and green reflections in the canal."
+    },
+    "zh-Hant": {
+      "title": "威尼斯的達穆拉宮",
+      "note": "宮殿的立面化作運河裡一片藍綠色倒影。"
+    },
+    "zh-Hans": {
+      "title": "威尼斯的达穆拉宫",
+      "note": "宫殿的立面化作运河里一片蓝绿色倒影。"
+    }
+  },
+  "Monet/1916.1044": {
+    "en": {
+      "note": "Fine branches cross the terracotta roof against a pale blue sky."
+    },
+    "zh-Hant": {
+      "title": "昂蒂布的園丁小屋",
+      "note": "淡藍天空下，纖細樹枝掩映著陶紅色屋頂。"
+    },
+    "zh-Hans": {
+      "title": "昂蒂布的园丁小屋",
+      "note": "淡蓝天空下，纤细树枝掩映着陶红色屋顶。"
+    }
+  },
+  "Monet/1947.196": {
+    "en": {
+      "note": "A sunlit headland casts a golden reflection across the blue water."
+    },
+    "zh-Hant": {
+      "title": "普爾維爾退潮時，迪耶普附近",
+      "note": "陽光照亮海岬，在藍色水面留下金色倒影。"
+    },
+    "zh-Hans": {
+      "title": "普尔维尔退潮时，迪耶普附近",
+      "note": "阳光照亮海岬，在蓝色水面留下金色倒影。"
+    }
+  },
+  "Monet/1960.81": {
+    "en": {
+      "note": "Pale flowers float across a wide expanse of violet and green water."
+    },
+    "zh-Hant": {
+      "title": "睡蓮（百子蓮）",
+      "note": "淺色花朵漂浮在紫綠交織的遼闊水面上。"
+    },
+    "zh-Hans": {
+      "title": "睡莲（百子莲）",
+      "note": "浅色花朵漂浮在紫绿交织的辽阔水面上。"
+    }
+  }
+}
