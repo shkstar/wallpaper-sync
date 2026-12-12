@@ -2,6 +2,10 @@
 
 Wallpaper Sync builds a local wallpaper library from galleries and rotates images on the GNOME desktop. The web app supports per-monitor previews, shared or separate wallpapers, favourites, theme filters and optional captions in English, Traditional Chinese and Simplified Chinese.
 
+![Wallpaper Sync showing the Claude Monet gallery and wallpaper previews for landscape and portrait displays](docs/wallpaper-sync-monet.jpg)
+
+The demo shows *Water Lilies (Agapanthus)* on the landscape display and *Woman with a Parasol* on the portrait display. [Cleveland Museum of Art](https://www.clevelandart.org/art/1960.81) · [National Gallery of Art](https://www.nga.gov/collection/art-object-page.61379.html)
+
 ## Install on GNOME
 
 Use a GNOME Linux desktop with systemd user services. The installer uses the system Python 3.10 or newer with Requests, lxml, Pillow and PyGObject. On Ubuntu, the corresponding distribution packages are `python3-requests`, `python3-lxml`, `python3-pil` and `python3-gi`. The optional desktop captions use `python3-gi-cairo`, GTK/Pango and suitable fonts. The optional top-bar menu requires GTK 3, Ayatana AppIndicator and GNOME AppIndicator support.
