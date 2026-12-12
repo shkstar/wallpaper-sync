@@ -4,7 +4,7 @@ Wallpaper Sync builds a local wallpaper library from galleries and rotates image
 
 ![Wallpaper Sync showing the Claude Monet gallery and wallpaper previews for landscape and portrait displays](docs/wallpaper-sync-monet.jpg)
 
-The demo shows *Water Lilies (Agapanthus)* on the landscape display and *Woman with a Parasol* on the portrait display. [Cleveland Museum of Art](https://www.clevelandart.org/art/1960.81) · [National Gallery of Art](https://www.nga.gov/collection/art-object-page.61379.html)
+The demo shows *Water Lilies (Agapanthus)* on the landscape display and *Woman with a Parasol* on the portrait display. [Cleveland Museum of Art](https://www.clevelandart.org/art/1960.81) · [National Gallery of Art](https://www.nga.gov/artworks/61379-woman-parasol-madame-monet-and-her-son)
 
 ## Install on GNOME
 
@@ -16,7 +16,7 @@ Download or clone this repository, open its folder and run the installer as your
 ./install.sh
 ```
 
-Open `http://127.0.0.1:8743/` on the computer where Wallpaper Sync is installed. The installer sets up the local service and user timers. The library initially has zero sources and zero images. Existing installations keep their own catalogue and library when you rerun the installer.
+The installer sets up the local service and user timers. Once it finishes, type `http://127.0.0.1:8743/` into your browser's address bar on the computer where you installed Wallpaper Sync. A fresh installation starts with an empty library. Existing installations keep their catalogue and library when you rerun the installer.
 
 ### Optional JavaScript gallery rendering
 
