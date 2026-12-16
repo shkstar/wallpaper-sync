@@ -167,7 +167,11 @@
     "Add museum sources, then choose Download new images.": "新增館藏來源後，選擇「下載新圖片」。",
     "Monet sources added. Choose Download new images.": "已新增莫內館藏來源，請選擇「下載新圖片」。",
     "Your library is empty. Choose Download new images to fetch your sources.": "圖庫尚無圖片。選擇「下載新圖片」以擷取已新增的來源。",
-    "Your library is empty. Add a gallery or the Monet collection in Sources & rotation settings.": "圖庫尚無圖片。請在「圖片來源與輪播設定」新增圖庫或莫內收藏。"
+    "Your library is empty. Add a gallery or the Monet collection in Sources & rotation settings.": "圖庫尚無圖片。請在「圖片來源與輪播設定」新增圖庫或莫內收藏。",
+    "Open artwork": "開放授權作品",
+    "Add artwork": "加入作品",
+    "Artwork added. Choose Download new images.": "已加入作品。請選擇「下載新圖片」。",
+    "Public domain": "公有領域"
   },
   "zh-Hans": {
     "Language": "界面语言",
@@ -336,6 +340,10 @@
     "Add museum sources, then choose Download new images.": "添加馆藏来源后，选择“下载新图片”。",
     "Monet sources added. Choose Download new images.": "已添加莫奈馆藏来源，请选择“下载新图片”。",
     "Your library is empty. Choose Download new images to fetch your sources.": "图库暂无图片。选择“下载新图片”以获取已添加的来源。",
-    "Your library is empty. Add a gallery or the Monet collection in Sources & rotation settings.": "图库暂无图片。请在“图片来源与轮换设置”添加图库或莫奈收藏。"
+    "Your library is empty. Add a gallery or the Monet collection in Sources & rotation settings.": "图库暂无图片。请在“图片来源与轮换设置”添加图库或莫奈收藏。",
+    "Open artwork": "开放授权作品",
+    "Add artwork": "添加作品",
+    "Artwork added. Choose Download new images.": "已添加作品。请选择「下载新图片」。",
+    "Public domain": "公有领域"
   }
 }

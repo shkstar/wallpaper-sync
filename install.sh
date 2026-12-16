@@ -13,7 +13,7 @@ fi
 command -v gsettings >/dev/null
 mkdir -p "$app" "$units"
 if [[ "$PWD" != "$app" ]];then
- for f in sync.py captions.py languages.json descriptions.json monet.json index.html render.cjs install.sh uninstall.sh README.md LICENSE;do cp "$f" "$app/";done
+ for f in sync.py captions.py languages.json descriptions.json monet.json artworks.json index.html render.cjs install.sh uninstall.sh README.md LICENSE;do cp "$f" "$app/";done
 fi
 if [[ -n "${1:-}" && ! -e "$app/catalog.db" ]];then
  cp -r "$1/library" "$1/catalog.db" "$app/"

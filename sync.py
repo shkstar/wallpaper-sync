@@ -71,6 +71,13 @@ if not get("init"):
 MUSEUMS = json.loads(Path(__file__).with_name("monet.json").read_text())
 
 
+ARTWORKS = {
+    work["source"]: work
+    for work in json.loads(Path(__file__).with_name("artworks.json").read_text())
+    if work["rights"] in ("Public domain", "CC0")
+}
+
+
 def add_monet_sources():
     with db:
         q("begin immediate")
@@ -301,6 +308,10 @@ def collect(row, cached=None):
     u, artist, js = row[:3]
     category = row[3] if len(row) > 3 else "Other"
     works = {item["url"]: item for item in MUSEUMS.get(u, [])}
+    if u in ARTWORKS:
+        work = ARTWORKS[u]
+        works = {work["url"]: work}
+        artist, category = work["artist"], work["category"]
     if works:
         urls = list(works)
     else:
@@ -341,13 +352,15 @@ def collect(row, cached=None):
         w = h = 0
         file = dh = ""
         try:
-            limit = 70000000 if item else 40000000
+            limit = 150000000 if u in ARTWORKS else (70000000 if item else 40000000)
             if cached is None:
                 raw, _ = fetch(v, limit=limit)
             else:
                 if cached[v].stat().st_size > limit:
                     raise ValueError("Size limit")
                 raw = cached[v].read_bytes()
+            if u in ARTWORKS and hashlib.sha256(raw).hexdigest() != item["sha256"]:
+                raise ValueError("Original changed. Check the source before downloading.")
             with Image.open(io.BytesIO(raw)) as im:
                 if (
                     im.format not in ("JPEG", "PNG", "WEBP", "AVIF", "TIFF")
@@ -1047,7 +1060,7 @@ def serve(port=8743):
                             r,
                             museum=MUSEUMS[r["url"]][0]["institution"]
                             if r["url"] in MUSEUMS
-                            else "",
+                            else ARTWORKS.get(r["url"], {}).get("title", ""),
                         )
                         for r in q("select * from sources")
                     ],
@@ -1058,6 +1071,10 @@ def serve(port=8743):
                         for r in q("select * from images order by stamp desc")
                     ],
                     settings=dict(q("select * from settings")),
+                    artworks=[
+                        {k: work[k] for k in ("source", "artist", "title", "rights", "width", "height")}
+                        for work in ARTWORKS.values()
+                    ],
                     monet_sources_available=any(
                         not q("select 1 from sources where url=?", (url,)).fetchone()
                         for url in MUSEUMS
@@ -1096,7 +1113,10 @@ def serve(port=8743):
                         public(v)
                         artist = a["artist"].strip() or urlsplit(v).hostname
                         category = a.get("category", "").strip() or "Other"
-                        if v in MUSEUMS:
+                        if v in ARTWORKS:
+                            artist = ARTWORKS[v]["artist"]
+                            category = ARTWORKS[v]["category"]
+                        elif v in MUSEUMS:
                             artist, category = "Claude Monet", "Art"
                         q(
                             "replace into sources(url,artist,js,category) values(?,?,?,?)",

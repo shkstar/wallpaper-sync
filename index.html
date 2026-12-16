@@ -177,6 +177,11 @@ article .sample{height:265px;padding:0;border-radius:0}
 <button id="addMonet">Add open-access Monet collection</button>
 <small>Add museum sources, then choose Download new images.</small>
 </div>
+<form id="catalogue" class="row">
+<label>Open artwork <select id="work" style="max-width:min(68vw,36rem)"></select></label>
+<a id="record" target="_blank" rel="noreferrer">View source ↗</a>
+<button>Add artwork</button>
+</form>
 <form id="add">
 <input type="url" required name="v" aria-label="Gallery URL" placeholder="Gallery URL">
 <input name="category" list="categories" aria-label="Theme" placeholder="Theme, e.g. Art" maxlength="60">
@@ -498,6 +503,13 @@ async function load(data){
   for(let [k,v] of Object.entries({minutes:30,long:3840,short:2160}))$('#settings').elements[k].value=s[k]??v;
   $('#settings').elements.fallback.checked=!!s.fallback;first=false
  }
+ const chosen=$('#work').value;
+ const available=state.artworks.filter(w=>!state.sources.some(s=>s.url===w.source));
+ $('#catalogue').hidden=!available.length;
+ $('#work').replaceChildren(...available.map(w=>new Option(
+  w.artist+' · '+w.title+' · '+w.width+' × '+w.height+' · '+t(w.rights),w.source)));
+ if(available.some(w=>w.source===chosen))$('#work').value=chosen;
+ $('#work').onchange();
  $('#starter').hidden=!state.monet_sources_available;
  $('#download').disabled=!state.sources.length;
  $('#sources').replaceChildren();
@@ -676,6 +688,11 @@ function addOrSave(id,form){
 }
 for(let id of ['settings','add'])$('#'+id).onsubmit=e=>{e.preventDefault();addOrSave(id,e.target)};
 $('#next').onclick=()=>applyWallpaper('','auto',state.display_token);
+$('#work').onchange=()=>$('#record').href=$('#work').value;
+$('#catalogue').onsubmit=e=>{
+ e.preventDefault();
+ if($('#work').value)post('add',{v:$('#work').value,artist:''},'Artwork added. Choose Download new images.')
+};
 $('#addMonet').onclick=()=>post('starter-monet',{},'Monet sources added. Choose Download new images.');
 $('#download').onclick=()=>post('refresh',{},'Refresh requested. New images appear as they download.');
 $('#backup').onclick=()=>post('backup',{},'Backup saved');

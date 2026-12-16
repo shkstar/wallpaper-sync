@@ -6,17 +6,23 @@ Wallpaper Sync builds a local wallpaper library from galleries and rotates image
 
 The demo shows *Water Lilies (Agapanthus)* on the landscape display and *Woman with a Parasol* on the portrait display. [Cleveland Museum of Art](https://www.clevelandart.org/art/1960.81) · [National Gallery of Art](https://www.nga.gov/artworks/61379-woman-parasol-madame-monet-and-her-son)
 
+[Browse the artwork catalogue](docs/artworks.md) · [Install](#install-on-gnome) · [Add media](#add-media) · [Settings](#settings-and-monitors)
+
 ## Install on GNOME
 
 Use a GNOME Linux desktop with systemd user services. The installer uses the system Python 3.10 or newer with Requests, lxml, Pillow and PyGObject. On Ubuntu, the corresponding distribution packages are `python3-requests`, `python3-lxml`, `python3-pil` and `python3-gi`. The optional desktop captions use `python3-gi-cairo`, GTK/Pango and suitable fonts. The optional top-bar menu requires GTK 3, Ayatana AppIndicator and GNOME AppIndicator support.
 
-Download or clone this repository, open its folder and run the installer as your desktop user.
+Run these commands in a terminal from your GNOME session. If you downloaded the ZIP, extract it, open a terminal in the extracted folder and run only the last command. Run the installer as your desktop user. It writes user services and saves your current GNOME wallpaper settings for uninstall.
 
 ```sh
+git clone https://github.com/shkstar/wallpaper-sync.git
+cd wallpaper-sync
 ./install.sh
 ```
 
 The installer sets up the local service and user timers. When it finishes, open the address printed by the installer in a browser on the same computer. A fresh installation starts with an empty library. Existing installations keep their catalogue and library when you rerun the installer.
+
+Bookmark the address in your browser. If you lose it, run `tail -n 1 install.sh` in the project folder to read the launch message. To update a clean clone, run `git pull --ff-only` followed by `./install.sh`. Back up your catalogue and library before updating.
 
 ### Optional JavaScript gallery rendering
 
@@ -26,13 +32,30 @@ Static galleries work without Node. For galleries that require JavaScript, make 
 npm install --prefix "$HOME/.local/share/wallpaper-sync" --no-save playwright
 ```
 
-## Add sources and choose wallpapers
+## Add media
 
-1. Open **Sources & rotation settings** and add a permitted public gallery URL. Fill in the theme and artist to group related sources. Select **Add open-access Monet collection** to use the optional museum catalogue.
-2. Choose **Download new images**. Eligible downloads appear in the library. The default rotation interval is 30 minutes and the sources refresh daily.
-3. Choose **Same wallpaper** to share one image across all monitors, or **Separate wallpapers** to match images to each screen's orientation. GNOME detects active monitors automatically. **Rescan** refreshes the numbered layout immediately.
-4. Choose **Use…** on an image to preview each monitor's crop. Apply it to one screen, use it across all screens for one rotation, or choose **Auto match**. The **One theme across monitors** option keeps separate images within the same artist and theme.
-5. Use **Details** to see source credits and edit a local title, description or details link. The language settings control the interface and description languages independently.
+1. Expand **Sources & rotation settings**. In **Open artwork**, choose a work such as *Mount Starr King, Yosemite*. Each option shows its artist, dimensions and rights. **View source** opens the original record.
+2. Choose **Add artwork**. This registers one work. To add the Monet museum sources together, use **Add open-access Monet collection**.
+3. Choose **Download new images**. This checks all configured sources. Large museum TIFFs can take time. Look for the status beside each source. The gallery updates while the page stays open.
+4. Open **Art** or **Photography**, or use the arrow beside a theme to choose an artist. Choose **Use** or **Use…** on a card to set your wallpaper.
+
+Browse the [full list of works and source records](docs/artworks.md). Individual catalogue downloads are checked against the reviewed file’s SHA-256 checksum. If the provider changes the file, the app skips it. Check the record and look for a catalogue update.
+
+### Add your own gallery
+
+Paste a public gallery page into **Gallery URL**. For example, enter **Art** as the theme and the painter’s name as **Artist / credit**. Choose **Add source**, then **Download new images**. For photographs, use **Photography** and credit the photographer. Only enable **Render JavaScript** when needed and permitted. The app imports from web sources. It has no local file upload control.
+
+Use **Remove** to stop checking a source. Previously downloaded works stay in the library. Mark favourites with ☆ and find them under **Favourites**. **Blacklist** excludes an image from rotation. Select **Blacklist** in the filter and choose **Restore** to bring it back. Open **Details** to review credits or save your own title, description and link.
+
+## Settings and monitors
+
+- **Resolution** — Set **Long edge** to 3840 and **Short edge** to 2160 for 4K in either orientation. Clear **Allow 2560 × 1440 landscape fallback** for strict filtering. Choose **Save**. If a gallery is empty, check its status and dimensions before lowering these limits.
+- **Timing** — Enter **Minutes** and choose **Save**. The default is 30 minutes. The daily refresh runs at 05:10 local time. Both timers work with the browser closed. Downloads stop at the 5 GB library limit.
+- **Displays** — GNOME detects monitors. Choose **Rescan** after changing the layout. **Same wallpaper** mirrors one image. **Separate wallpapers** lets you preview each crop and target numbered screens. **Auto match** chooses by orientation. **One theme across monitors** keeps separate images within one artist and theme.
+- **Rotation** — Open a theme or artist and select **Rotate this theme**. Return to **All themes** and choose **Rotate all themes** to clear the restriction.
+- **Language** — Set interface and description languages independently. Enable **Wallpaper descriptions** for desktop captions. Works without a translation retain their original title.
+
+## Rights and sources
 
 The optional Monet catalogue contains links and metadata for works designated [Open Access by the National Gallery of Art](https://www.nga.gov/artworks/free-images-and-open-access) or [CC0 by the Cleveland Museum of Art](https://openaccess-api.clevelandart.org/). The application stores images only when it retrieves them from configured sources. Consult the original source record before sharing artwork. Only add gallery sources whose terms permit your intended use. The collector respects robots.txt, imposes download limits and works with public galleries. It cannot retrieve every gallery or every original.
 
@@ -55,7 +78,7 @@ Logs may include gallery URLs. To remove the service, run `./uninstall.sh`. It r
 Run the offline tests with the same Python interpreter the installer uses.
 
 ```sh
-for test in test_sync.py test_themes.py test_languages.py test_monitors.py test_captions.py; do
+for test in test_sync.py test_artworks.py test_themes.py test_languages.py test_monitors.py test_captions.py; do
   /usr/bin/python3 "$test"
 done
 ```
