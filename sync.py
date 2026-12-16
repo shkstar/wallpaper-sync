@@ -653,27 +653,38 @@ def desktop_size(screens):
     return max(x + w for x, y, w, h in screens), max(y + h for x, y, w, h in screens)
 
 
+def paired_groups(rows, orientations):
+    """Prefer distinct files with a native orientation for every screen."""
+    from collections import Counter
+
+    groups = {}
+    for row in rows:
+        key = row["category"], row["artist"]
+        groups.setdefault(key, {})[row["file"]] = row
+    needed = Counter(orientations)
+    complete, fallback = [], []
+    for group in groups.values():
+        if len(group) < len(orientations):
+            continue
+        available = Counter(r["w"] >= r["h"] for r in group.values())
+        (fallback if needed - available else complete).append(list(group.values()))
+    return complete or fallback
+
+
 def select_wallpapers(rows, orientations, chosen=None, same_theme=False, previous=()):
     """Select a collection before ranking resolution when matching screens."""
     import random
 
-    def theme(r):
-        return r["category"], r["artist"]
-
     if same_theme and len(orientations) > 1:
-        groups = {}
-        for r in rows:
-            groups.setdefault(theme(r), []).append(r)
         if chosen:
-            rows = groups.get(theme(chosen), [chosen])
-        elif groups:
-            # Prefer a collection with native matches for all connected screens.
-            complete = [
-                group
-                for group in groups.values()
-                if set(orientations) <= {r["w"] >= r["h"] for r in group}
-            ]
-            rows = random.choice(complete or list(groups.values()))
+            rows = [
+                r for r in rows
+                if (r["category"], r["artist"]) == (chosen["category"], chosen["artist"])
+            ] + [chosen]
+        groups = paired_groups(rows, orientations)
+        if not groups:
+            raise ValueError("Choose an artist with enough different wallpapers for all screens.")
+        rows = random.choice(groups)
     target = None
     if chosen:
         horizontal = chosen["w"] >= chosen["h"]
@@ -683,13 +694,16 @@ def select_wallpapers(rows, orientations, chosen=None, same_theme=False, previou
         if i == target:
             files.append(chosen["file"])
             continue
+        reserved = files + ([chosen["file"]] if chosen else [])
         pool = [
             r for r in rows if horizontal is None or (r["w"] >= r["h"]) == horizontal
         ] or rows
+        unused = [r for r in pool if r["file"] not in reserved]
+        if not unused and same_theme:
+            unused = [r for r in rows if r["file"] not in reserved]
+        pool = unused or pool
         if not pool:
             raise ValueError("No eligible images in this theme")
-        reserved = files + ([chosen["file"]] if chosen else [])
-        pool = [r for r in pool if r["file"] not in reserved] or pool
         pool = [
             r
             for r in pool
@@ -762,6 +776,8 @@ def rotate(chosen="", target="auto", expected=None):
             if not rotation_pool(theme):
                 return
         layout = display_info()
+        if expected is None and not chosen and not physical_layout(layout):
+            return
         settings = check_layout(layout, expected)
         apply_wallpapers(chosen, target, layout, settings)
 
@@ -856,7 +872,90 @@ def apply_wallpapers(chosen, target, layout, settings):
     set_background(files, screens, len(files) == 1)
 
 
+def physical_layout(layout):
+    return any(
+        not d["connector"].upper().startswith(("VIRTUAL", "HEADLESS", "RDP-"))
+        for d in layout
+    )
+
+
+def reconcile_monitors():
+    """Refit an app-owned desktop after Mutter settles, without advancing rotation."""
+    with rotation_lock():
+        layout = display_info()
+        if not physical_layout(layout):
+            return False
+        screens = [d["rect"] for d in layout]
+        last = json.loads(get("current_layout", "{}"))
+        files = json.loads(get("current", "[]"))
+        if not files or last.get("screens") == screens:
+            return True
+        if any(setting(k).strip("'") != last.get("uri") for k in keys[:2]):
+            return True
+        if get("mode", "auto") != "auto":
+            set_background(files[:1], screens, True)
+            return True
+
+        orientations = [w >= h for x, y, w, h in screens]
+        rows = rotation_pool(json.loads(get("rotation_theme", "[]")))
+        if not rows:
+            return True
+        same = bool(get("same_theme", 0))
+        if same and len(screens) > 1:
+            # Exclude singletons before considering the surviving wallpaper.
+            rows = [r for group in paired_groups(rows, orientations) for r in group]
+        keep = next(
+            (r for r in rows if r["file"] in files
+             and (r["w"] >= r["h"]) in orientations),
+            None,
+        )
+        selection = select_wallpapers(rows, orientations, keep, same)
+        set_background(selection, screens, len(selection) == 1)
+        print("Wallpaper layout updated:", len(screens), "screens", flush=True)
+        return True
+
+
+def monitor_events():
+    """Pump D-Bus on the HTTP server thread so SQLite keeps its owning thread."""
+    from gi.repository import Gio, GLib
+
+    context = GLib.MainContext.default()
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    deadline = time.monotonic() + 2
+    retries = 0
+
+    def changed(*args):
+        nonlocal deadline, retries
+        deadline = time.monotonic() + 1.5
+        retries = 0
+
+    interface = "org.gnome.Mutter.DisplayConfig"
+    subscription = bus.signal_subscribe(
+        interface, interface, "MonitorsChanged", "/org/gnome/Mutter/DisplayConfig",
+        None, Gio.DBusSignalFlags.NONE, changed,
+    )
+
+    def dispatch():
+        nonlocal deadline, retries
+        while context.pending():
+            context.iteration(False)
+        if deadline is None or time.monotonic() < deadline:
+            return
+        deadline = None
+        try:
+            if reconcile_monitors():
+                return
+        except Exception as exc:
+            print("Wallpaper layout update deferred:", exc, flush=True)
+        if retries < 3:
+            retries += 1
+            deadline = time.monotonic() + 2 ** retries
+
+    return dispatch, lambda: bus.signal_unsubscribe(subscription)
+
+
 def set_background(files, screens, zoom):
+    layout_rects = screens
     # Caption the fitted output so a fill crop can never cut off the label.
     show = bool(get("captions", 0))
     if zoom:
@@ -892,7 +991,7 @@ def set_background(files, screens, zoom):
         "replace into settings values ('current',?),('current_layout',?)",
         (
             json.dumps(files),
-            json.dumps(dict(uri=path.as_uri(), screens=screens, zoom=zoom)),
+            json.dumps(dict(uri=path.as_uri(), screens=layout_rects, zoom=zoom)),
         ),
     )
 
@@ -1188,7 +1287,18 @@ def serve(port=8743):
             except Exception as e:
                 self.send_error(400, esc(str(e))[:180])
 
-    HTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    with HTTPServer(("127.0.0.1", port), Handler) as server:
+        try:
+            server.service_actions, unsubscribe = monitor_events()
+            print("Listening for GNOME monitor changes", flush=True)
+        except Exception as exc:
+            print("Monitor notifications unavailable:", exc, flush=True)
+            server.serve_forever()
+        else:
+            try:
+                server.serve_forever()
+            finally:
+                unsubscribe()
 
 
 if __name__ == "__main__":

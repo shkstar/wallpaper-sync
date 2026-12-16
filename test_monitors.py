@@ -40,10 +40,15 @@ with tempfile.TemporaryDirectory() as home:
         "four",
         "three",
     ]
-    assert s.select_wallpapers([a, b], [True, True], same_theme=True) == ["one", "one"]
+    assert s.select_wallpapers([a, b], [True, True], same_theme=True) == ["one", "two"]
     assert s.select_wallpapers([a, e], [True, True], chosen=e) == ["five", "one"]
     assert s.select_wallpapers([a, c], [True, False]) == ["one", "three"]
-    assert s.select_wallpapers([a], [True, False], same_theme=True) == ["one", "one"]
+    try:
+        s.select_wallpapers([a], [True, False], same_theme=True)
+    except ValueError as exc:
+        assert "different wallpapers" in str(exc)
+    else:
+        raise AssertionError("A single file cannot fill two paired screens")
     assert s.select_wallpapers([a, d], [True], previous=["one"]) == ["four"]
     layout = [
         dict(model="Wide", connector="HDMI-1", rect=[0, 25, 160, 90], primary=False),
@@ -101,10 +106,39 @@ with tempfile.TemporaryDirectory() as home:
             return [d["file"] for d in status()["desktop"]]
 
         wide, tall = shown()
+        dual = layout.copy()
+        for captions_on in (0, 1):
+            s.put("captions", captions_on)
+            layout[:] = [dict(dual[1], rect=[0, 0, 90, 160])]
+            assert s.reconcile_monitors() and shown() == [tall]
+            s.rotate()  # The scheduled job fires while one monitor is off.
+            assert shown() == [tall]
+            layout.clear()
+            s.rotate()
+            assert not s.reconcile_monitors()
+            layout[:] = [dict(dual[1], connector="Virtual-1")]
+            s.rotate()
+            assert not s.reconcile_monitors()
+            assert json.loads(s.get("current")) == [tall]
+            layout[:] = dual
+            assert s.reconcile_monitors() and shown() == [wide, tall]
+            unchanged = s.get("current_layout")
+            assert s.reconcile_monitors() and unchanged == s.get("current_layout")
+        s.put("captions", 0)
+        s.put("rotation_theme", "[]")
+        layout[:] = [dict(dual[1], rect=[0, 0, 90, 160])]
+        s.rotate(f"{2:064x}.jpeg")
+        layout[:] = dual
+        assert s.reconcile_monitors() and shown() == [wide, tall]
+        s.put("rotation_theme", json.dumps(["Art", "Monet"]))
         before = token()
         s.update_display_mode("shared", before)
         assert shown() == [tall, tall] and s.get("same_theme") == 1
         assert fake["picture-options"] == "zoom"
+        layout[:] = [dict(dual[1], rect=[0, 0, 90, 160])]
+        assert s.reconcile_monitors() and shown() == [tall]
+        layout[:] = dual
+        assert s.reconcile_monitors() and shown() == [tall, tall]
         s.rotate()
         assert shown() == [wide, wide]
         s.rotate(tall, "all", token())

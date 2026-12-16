@@ -55,6 +55,12 @@ Use **Remove** to stop checking a source. Previously downloaded works stay in th
 - **Rotation** — Open a theme or artist and select **Rotate this theme**. Return to **All themes** and choose **Rotate all themes** to clear the restriction.
 - **Language** — Set interface and description languages independently. Enable **Wallpaper descriptions** for desktop captions. Works without a translation retain their original title.
 
+### Reconnecting a monitor
+
+Select **Separate wallpapers** and turn on **One theme across monitors**. For example, if you disable a Gigabyte M32U and keep a portrait monitor active, Wallpaper Sync refits the remaining screen. When GNOME detects the M32U again in extended desktop mode, the service restores two distinct images by one artist after the layout settles. You can leave the browser closed. This also works with other monitor models.
+
+The app favours artists with a matching orientation for each screen. It can switch artists within your rotation filter if needed. If you restrict rotation to an artist with only one eligible file, broaden the filter or add another work to allow pairing. **Same wallpaper** still mirrors one image. GNOME must report a layout change for automatic detection.
+
 ## Rights and sources
 
 The optional Monet catalogue contains links and metadata for works designated [Open Access by the National Gallery of Art](https://www.nga.gov/artworks/free-images-and-open-access) or [CC0 by the Cleveland Museum of Art](https://openaccess-api.clevelandart.org/). The application stores images only when it retrieves them from configured sources. Consult the original source record before sharing artwork. Only add gallery sources whose terms permit your intended use. The collector respects robots.txt, imposes download limits and works with public galleries. It cannot retrieve every gallery or every original.
