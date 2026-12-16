@@ -117,6 +117,26 @@ article .sample{height:265px;padding:0;border-radius:0}
 #targetBar button{font-size:13px;padding:5px 10px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);border-radius:10px;background:#d6f6d0;color:#132019;padding:10px 16px;z-index:4;max-width:92vw;box-shadow:0 5px 24px #0006;pointer-events:none;width:max-content;text-align:center}
 @media(max-width:480px){.modes label{padding:7px;font-size:13px}.detect{gap:9px}.monitor .caption{padding:10px}.monitor .frame{min-height:138px}#picker{padding:14px}.sample{height:128px}}
+#libraryPlan{background:#1b2021;border:1px solid #394243;border-radius:13px;padding:14px 18px}
+#libraryPlan summary{color:#d2e8ce;font-size:16px}
+.disk{float:right;display:flex;align-items:center;gap:12px;font-size:14px;color:#d2dcd7;font-variant-numeric:tabular-nums}
+#disk{width:clamp(80px,15vw,230px);height:10px;accent-color:#a4d69f}
+.planGrid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,60px);margin:18px 0}
+.planGrid>div{min-width:0}
+#artistList{display:grid;max-height:290px;overflow:auto;margin-top:12px;border-block:1px solid #394243}
+#artistList label{display:flex;align-items:center;padding:9px 6px;gap:9px;cursor:pointer;border-bottom:1px solid #303838;overflow-wrap:anywhere}
+#artistList label:hover{background:#27312e}
+#artistList span{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;color:#b8c8c7}
+#artistList .paired{color:#b9e7af}
+#artistList input{accent-color:#b9e7af}
+#addArtist input{flex:1;min-width:130px}
+#plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr));gap:14px}
+#plan label{display:grid;gap:6px;color:#cbd5d1;font-size:14px}
+#plan input,#plan select{width:100%;min-width:0}
+#supply,#syncStatus{color:#b9e7af}
+#policy,#localUsage,#syncStatus{font-size:14px;margin:9px 0}
+#planActions{border-top:1px solid #394243;padding-top:14px}
+@media(max-width:780px){.planGrid{grid-template-columns:1fr}.disk{float:none;justify-content:space-between;margin-top:6px}#libraryPlan{padding:12px}}
 </style>
 <header><div><small class="eyebrow">LOCAL COLLECTION</small><h1>Wallpaper Sync</h1></div>
 <div class="row"><button id="download">Download new images</button><button class="main" id="next">Change wallpaper</button></div></header>
@@ -171,6 +191,32 @@ article .sample{height:265px;padding:0;border-radius:0}
 <div class="row"><button class="main">Save description</button><span role="status" id="editStatus"></span></div>
 </form></details>
 </dialog>
+<details id="libraryPlan">
+<summary><b>Artist Catalogue</b><span class="disk"><span id="diskText"></span><progress id="disk" aria-label="Artwork storage"></progress></span></summary>
+<div class="planGrid">
+<div>
+<div class="row between"><h2>Artists</h2><button type="button" id="allArtists">Select all</button></div>
+<small>Choose artists to follow. Counts show verified 4K landscape / portrait works on this computer.</small>
+<div id="artistList"></div>
+<form id="addArtist"><input id="artistName" placeholder="Full artist name" maxlength="100" required><button>Add artist</button></form>
+<small>New names search Cleveland Museum of Art for exact CC0 artist credits. A match is not guaranteed.</small>
+</div>
+<div>
+<h2>Downloads &amp; storage</h2>
+<form id="plan">
+<label>Download frequency<select name="interval"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+<label>Keep on this computer<select name="mode"><option value="rolling">Rolling collection</option><option value="all">Download all</option></select></label>
+<label class="window">Offline supply<select name="days"><option value="7">1 week</option><option value="14">2 weeks</option><option value="30">30 days</option></select></label>
+<label class="window">New sets per day<input type="number" name="sets" min="1" max="1440" required></label>
+<label>Storage limit (GB)<input type="number" name="gb" min="1" max="1000" required></label>
+</form>
+<div id="supply"></div>
+<p id="policy" class="muted"></p>
+<div id="localUsage"></div><div id="syncStatus" role="status"></div>
+</div>
+</div>
+<div class="row" id="planActions"><button form="plan">Save plan</button><button class="main" id="expand">Save &amp; expand collection</button><small id="planNotice" role="status"></small></div>
+</details>
 <details><summary>Sources &amp; rotation settings</summary>
 <div id="sources"></div>
 <div class="row" id="starter" hidden>
@@ -191,7 +237,7 @@ article .sample{height:265px;padding:0;border-radius:0}
 <form id="settings"><label>Minutes <input type="number" min="1" max="10080" name="minutes"></label>
 <label>Long edge <input type="number" name="long"></label><label>Short edge <input type="number" name="short"></label>
 <label><input type="checkbox" name="fallback"> Allow 2560 × 1440 landscape fallback</label><button>Save</button></form>
-<button id="backup">Back up configuration</button> <span>Refresh daily · 5 GB library limit</span></details>
+<button id="backup">Back up configuration</button></details>
 <aside id="themes" aria-label="Themes"></aside>
 <nav class="toolbar"><div id="browse"><h2 id="heading">All themes</h2><span id="stats"></span></div>
 <div class="row">
@@ -487,6 +533,86 @@ $('#closePicker').onclick=()=>$('#picker').close();
 $('#picker').onclick=e=>{if(e.target===$('#picker'))$('#picker').close()};
 $('#closeLarge').onclick=()=>$('#large').close();
 $('#large').onclick=e=>{if(e.target===$('#large'))$('#large').close()};
+const planForm=$('#plan'), fields=planForm.elements;
+let savedPlan='', roster=[], followed=new Set();
+const sizeText=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':(b/1e6).toFixed(1)+' MB';
+function showSupply(){
+ const rolling=fields.mode.value==='rolling';
+ for(const el of planForm.querySelectorAll('.window'))el.hidden=!rolling;
+ const copies=shared()?1:Math.max(1,state.monitors.length);
+ const days=Number(fields.days.value),sets=Number(fields.sets.value);
+ const formula=lang==='en'
+  ? days+' days × '+sets+(sets===1?' set':' sets')+' × '+copies+(copies===1?' screen':' screens')+' = up to '+days*sets*copies+' images'
+  : t('{0} days × {1} sets × {2} screens = up to {3} images',days,sets,copies,days*sets*copies);
+ $('#supply').textContent=rolling?formula:t('Keep every eligible download up to the storage limit.');
+ $('#policy').textContent=rolling?t('Only new rolling downloads expire at sync. Existing originals, favourites, edited works and current wallpapers stay. Sets repeat between downloads.')
+ :t('Saving Download all makes cached works permanent. Lowering the limit never deletes permanent works.');
+ if(rolling&&days<({daily:1,weekly:7,monthly:31})[fields.interval.value])$('#policy').textContent+=' '+t('Your supply may repeat before the next sync.');
+}
+function artistRows(){
+ $('#allArtists').textContent=t(followed.size===roster.length?'Clear selection':'Select all');
+ const box=$('#artistList'), offset=box.scrollTop;
+ box.replaceChildren();
+ for(const n of roster){
+  const [h,v]=state.catalogue.artists[n]||[0,0];
+  const label=make('label',''),input=make('input',''),counts=make('span',h+' / '+v);
+  input.type='checkbox';input.checked=followed.has(n);
+  input.onchange=()=>{if(input.checked)followed.add(n);else followed.delete(n);$('#allArtists').textContent=t(followed.size===roster.length?'Clear selection':'Select all');planDirty()};
+  if(h&&v)counts.className='paired';
+  label.append(input,document.createTextNode(t(n)),counts);box.append(label)
+ }
+ box.scrollTop=offset
+}
+function planDirty(){$('#planNotice').textContent=t('Unsaved changes');showSupply()}
+function showCatalogue(){
+ const c=state.catalogue;if(!c)return;
+ const signature=JSON.stringify(c.plan);
+ if(savedPlan!==signature){
+  savedPlan=signature;followed=new Set(c.plan.artists);
+  for(const k of ['interval','mode','days','sets','gb'])fields[k].value=c.plan[k];
+  roster=Object.keys(c.artists)
+ }
+ roster=[...new Set([...roster,...Object.keys(c.artists)])].sort((a,b)=>a.localeCompare(b,lang));
+ artistRows();showSupply();
+ const cap=c.plan.gb*1e9;
+ $('#disk').max=cap;$('#disk').value=c.used;
+ $('#diskText').textContent=t('{0} of {1} GB used',sizeText(c.used),c.plan.gb);
+ $('#localUsage').textContent=t('Rolling files: {0} · {1} images',sizeText(c.temporary),c.cached);
+ $('#syncStatus').textContent=c.status?t('Syncing {0} · {1} added',t(c.status),c.added):t('Next check: {0} · Last sync: {1} added',c.next,c.added);
+ if(c.used>=cap)$('#syncStatus').textContent+=' · '+t('Storage limit reached');
+ const copies=shared()?1:Math.max(1,state.monitors.length);
+ if(!c.status&&c.plan.mode==='rolling'&&c.cached>=copies*c.plan.days*c.plan.sets)
+  $('#syncStatus').textContent+=' · '+t('Supply full. New works download as slots open.');
+ $('#expand').disabled=!!c.status;
+ $('#planActions button[form]').disabled=!!c.status;
+ $('#download').disabled=!!c.status||(!state.sources.length&&!c.plan.artists.length);
+}
+planForm.oninput=planDirty;
+$('#allArtists').onclick=()=>{
+ followed=followed.size===roster.length?new Set():new Set(roster);
+ artistRows();planDirty()
+};
+$('#addArtist').onsubmit=e=>{
+ e.preventDefault();const input=$('#artistName'),n=input.value.trim();if(!n)return;
+ const name=roster.find(a=>a.toLowerCase()===n.toLowerCase())||n;
+ if(!roster.includes(name))roster.unshift(name);
+ followed.add(name);input.value='';artistRows();$('#artistList').scrollTop=0;planDirty()
+};
+async function savePlan(expand){
+ if(!planForm.reportValidity())return;
+ if(expand&&!followed.size){$('#planNotice').textContent=t('Choose an artist first.');return}
+ const plan=Object.fromEntries(new FormData(planForm));plan.artists=[...followed];
+ const ok=await post('settings',{plan});
+ if(!ok){$('#planNotice').textContent=$('#notice').textContent;return}
+ $('#planNotice').textContent=t('Plan saved');
+ if(expand){
+  const success=await post('refresh',{v:'artists'},'Expansion requested');
+  $('#planNotice').textContent=success?t('Expansion requested'):$('#notice').textContent
+ }
+}
+planForm.onsubmit=e=>{e.preventDefault();savePlan(false)};
+$('#expand').onclick=()=>savePlan(true);
+
 async function load(data){
  const incoming=data||await (await fetch('/state')).json();
  if(state&&state.display_token!==incoming.display_token){
@@ -512,6 +638,7 @@ async function load(data){
  $('#work').onchange();
  $('#starter').hidden=!state.monet_sources_available;
  $('#download').disabled=!state.sources.length;
+ showCatalogue();
  $('#sources').replaceChildren();
  for(let {url,artist,category,museum} of state.sources){
   let el=make('section','');

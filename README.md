@@ -47,10 +47,25 @@ Paste a public gallery page into **Gallery URL**. For example, enter **Art** as 
 
 Use **Remove** to stop checking a source. Previously downloaded works stay in the library. Mark favourites with ☆ and find them under **Favourites**. **Blacklist** excludes an image from rotation. Select **Blacklist** in the filter and choose **Restore** to bring it back. Open **Details** to review credits or save your own title, description and link.
 
+## Artist Catalogue and artwork storage
+
+Open **Artist Catalogue** below the current wallpapers. The meter counts downloaded media in `library/` and preserved copies in `originals/`, including favourites. It excludes the database, desktop composites and backups. GB uses decimal units. Leave room on disk for temporary downloads and desktop rendering.
+
+1. Select artists. The counts beside each name show locally verified 4K landscape and portrait files. A green count means both orientations are available. Use **Add artist** for an exact English museum credit. A new name searches the Cleveland Museum of Art's CC0 catalogue. Some artists have no qualifying open works.
+2. Choose **Daily**, **Weekly** or **Monthly**. A user timer checks at 05:10 local time and skips network requests until the next due date. **Download new images** requests an immediate check of configured sources and artists. **Save & expand collection** checks only selected artists. **Save plan** updates preferences without starting a download.
+3. Choose **Rolling collection** for a limited offline supply. Pick 7, 14 or 30 days and how many sets to allow per day. Two separate screens, one set per day and 14 days allow up to 28 rolling files. Shared mode uses one file per set. Active displays determine the target at sync time. The limit applies across all sources, separately from permanent files.
+4. Choose **Download all** to keep eligible downloads permanently, including any already cached at the time of saving. Per-source scan limits, file size, museum availability, throttling and the storage cap still apply. Set **Storage limit (GB)** from 1 to 1000. Lowering it never removes permanent images.
+
+Wallpaper rotation runs independently. A 30-minute timer can repeat images within the offline supply. A new set for every half-hour of a full day would require 48 sets per day. A full supply can skip downloads until slots are available. Shorter supplies may repeat before the next check. Use **Rotate this theme** to focus rotation on one artist.
+
+Rolling files become eligible for replacement at the selected age. During a refresh the app retires eligible files as new ones arrive. Existing permanent images, current wallpapers, favourites, manually edited files and blacklisted entries are protected. A protected file may keep the cache above target. Mark a favourite before it expires to keep it. Removing a source or deselecting an artist prevents future discovery through it. There is no guarantee an online original will remain available.
+
+The catalogue prioritises missing orientations using the [National Gallery of Art open data](https://github.com/NationalGalleryOfArt/opendata), reviewed artwork records and live [Cleveland Museum of Art open access](https://openaccess-api.clevelandart.org/) results. Artist expansion requires at least 3840 × 2160 pixels in either orientation, verified after download. Gallery URLs retain your own resolution settings. For automatic pairs, select **Separate wallpapers** and **One theme across monitors**.
+
 ## Settings and monitors
 
 - **Resolution** — Set **Long edge** to 3840 and **Short edge** to 2160 for 4K in either orientation. Clear **Allow 2560 × 1440 landscape fallback** for strict filtering. Choose **Save**. If a gallery is empty, check its status and dimensions before lowering these limits.
-- **Timing** — Enter **Minutes** and choose **Save**. The default is 30 minutes. The daily refresh runs at 05:10 local time. Both timers work with the browser closed. Downloads stop at the 5 GB library limit.
+- **Timing** — Enter **Minutes** and choose **Save**. The default is 30 minutes. The download schedule is checked at 05:10 local time. Both timers work with the browser closed. The initial storage limit is 5 GB.
 - **Displays** — GNOME detects monitors. Choose **Rescan** after changing the layout. **Same wallpaper** mirrors one image. **Separate wallpapers** lets you preview each crop and target numbered screens. **Auto match** chooses by orientation. **One theme across monitors** keeps separate images within one artist and theme.
 - **Rotation** — Open a theme or artist and select **Rotate this theme**. Return to **All themes** and choose **Rotate all themes** to clear the restriction.
 - **Language** — Set interface and description languages independently. Enable **Wallpaper descriptions** for desktop captions. Works without a translation retain their original title.
@@ -84,7 +99,7 @@ Logs may include gallery URLs. To remove the service, run `./uninstall.sh`. It r
 Run the offline tests with the same Python interpreter the installer uses.
 
 ```sh
-for test in test_sync.py test_artworks.py test_themes.py test_languages.py test_monitors.py test_captions.py; do
+for test in test_sync.py test_catalogue.py test_artworks.py test_themes.py test_languages.py test_monitors.py test_captions.py; do
   /usr/bin/python3 "$test"
 done
 ```

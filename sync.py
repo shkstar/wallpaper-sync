@@ -12,6 +12,7 @@ import io
 import shutil
 from contextlib import contextmanager
 import captions
+from catalogue import Catalogue, is_4k
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, parse_qs, unquote
 from urllib.robotparser import RobotFileParser
@@ -182,7 +183,7 @@ def fetch(u, robot=False, limit=40000000):
                 rules[base] = rp
             if not allowed(rules[base], u):
                 raise ValueError("robots.txt")
-        delay = 12 if "wikimedia.org" in base else 1.1
+        delay = 12 if "wikimedia.org" in base else (10 if "api.nga.gov" in base else 1.1)
         if base in rules:
             rp = rules[base]
             rate = rp.request_rate(ua)
@@ -304,7 +305,7 @@ def suitable(w, h):
     return max(w, h) >= int(get("long", 3840)) and min(w, h) >= int(get("short", 2160))
 
 
-def collect(row, cached=None):
+def collect(row, cached=None, budget=None, work=None):
     u, artist, js = row[:3]
     category = row[3] if len(row) > 3 else "Other"
     works = {item["url"]: item for item in MUSEUMS.get(u, [])}
@@ -312,6 +313,8 @@ def collect(row, cached=None):
         work = ARTWORKS[u]
         works = {work["url"]: work}
         artist, category = work["artist"], work["category"]
+    if work is not None:
+        works = {work["url"]: work}
     if works:
         urls = list(works)
     else:
@@ -332,9 +335,11 @@ def collect(row, cached=None):
             'select hash from images where hash!="" and (file!="" or flag="blocked")'
         )
     ]
-    used = sum(f.stat().st_size for f in lib.iterdir())
+    used = catalogue.used()
     count = 0
     for v in urls:
+        if budget and not budget.room():
+            break
         item = works.get(v, {})
         if cached is not None and v not in cached:
             continue
@@ -346,20 +351,20 @@ def collect(row, cached=None):
             or (old["status"] == "small" and not suitable(old["w"], old["h"]))
         ):
             continue
-        if count >= 150 or used >= int(get("gb", 5)) * 10**9:
+        if count >= 150 or (not budget and used >= int(get("gb", 5)) * 10**9):
             break
         count += 1
         w = h = 0
         file = dh = ""
         try:
-            limit = 150000000 if u in ARTWORKS else (70000000 if item else 40000000)
+            limit = 150000000 if item else 40000000
             if cached is None:
                 raw, _ = fetch(v, limit=limit)
             else:
                 if cached[v].stat().st_size > limit:
                     raise ValueError("Size limit")
                 raw = cached[v].read_bytes()
-            if u in ARTWORKS and hashlib.sha256(raw).hexdigest() != item["sha256"]:
+            if item.get("sha256") and hashlib.sha256(raw).hexdigest() != item["sha256"]:
                 raise ValueError("Original changed. Check the source before downloading.")
             with Image.open(io.BytesIO(raw)) as im:
                 if (
@@ -377,14 +382,18 @@ def collect(row, cached=None):
                         (gray[i] > gray[i + 1]) << i for i in range(272) if i % 17 != 16
                     )
                 )
-            if not suitable(w, h):
+            if not suitable(w, h) or (work is not None and not is_4k(w, h)):
                 status = "small"
             elif any((int(dh, 16) ^ n).bit_count() <= 5 for n in hashes):
                 status = "duplicate"
-            elif used + len(raw) > int(get("gb", 5)) * 10**9:
+            elif budget and (not budget.room() or not budget.fit(len(raw))):
+                break
+            elif not budget and used + len(raw) > int(get("gb", 5)) * 10**9:
                 break
             else:
                 name = hashlib.sha256(raw).hexdigest() + "." + ext
+                if (lib / name).exists():
+                    continue
                 tmp = lib / (name + ".part")
                 tmp.write_bytes(raw)
                 tmp.replace(lib / name)
@@ -423,6 +432,8 @@ def collect(row, cached=None):
                 ),
             ),
         )
+        if budget and file:
+            budget.accepted(v, file)
         print(count, w, h, status, v, flush=True)
         if urlsplit(v).scheme + "://" + urlsplit(v).netloc in blocked:
             break
@@ -1056,19 +1067,7 @@ def update_caption(enabled=None, edit=None, languages=None):
 
 
 def refresh(only=""):
-    import fcntl
-
-    lock = open(root / "refresh.lock", "w")
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    for row in q("select * from sources").fetchall():
-        if only and only != row[0]:
-            continue
-        try:
-            put("note" + row[0], "Refreshing…")
-            collect(row)
-        except Exception as e:
-            print(row[0], e, flush=True)
-            put("note" + row[0], str(e)[:200])
+    catalogue.refresh(only)
 
 
 def snapshot():
@@ -1170,6 +1169,7 @@ def serve(port=8743):
                         for r in q("select * from images order by stamp desc")
                     ],
                     settings=dict(q("select * from settings")),
+                    catalogue=catalogue.state(),
                     artworks=[
                         {k: work[k] for k in ("source", "artist", "title", "rights", "width", "height")}
                         for work in ARTWORKS.values()
@@ -1230,6 +1230,9 @@ def serve(port=8743):
                     case "/remove":
                         q("delete from sources where url=?", (v,))
                     case "/refresh":
+                        if catalogue.busy():
+                            raise ValueError("A refresh is already running")
+                        put("refresh_request", "artists" if v == "artists" else "manual")
                         unit(["start", "--no-block", "wallpaper-sync-refresh.service"])
                     case "/rotate":
                         rotate(v, a.get("target", "auto"), a.get("display_token", ""))
@@ -1270,6 +1273,10 @@ def serve(port=8743):
                         if a["flag"] not in ("", "blocked", "star"):
                             raise ValueError()
                         q("update images set flag=? where file=?", (a["flag"], v))
+                    case "/settings" if "plan" in a:
+                        if catalogue.busy():
+                            raise ValueError("Wait for the current download to finish")
+                        catalogue.configure(a["plan"])
                     case "/settings":
                         m, longest, s = map(int, (a["minutes"], a["long"], a["short"]))
                         if not (1 <= m <= 10080 and 240 <= s <= longest <= 20000):
@@ -1299,6 +1306,9 @@ def serve(port=8743):
                 server.serve_forever()
             finally:
                 unsubscribe()
+
+
+catalogue = Catalogue(sys.modules[__name__])
 
 
 if __name__ == "__main__":
