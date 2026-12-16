@@ -12,6 +12,7 @@ import io
 import shutil
 from contextlib import contextmanager
 import captions
+from wikiqueue import WikiQueue, wikimedia
 from catalogue import Catalogue, is_4k
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, parse_qs, unquote
@@ -169,6 +170,9 @@ def allowed(rp, url):
 
 def fetch(u, robot=False, limit=40000000):
     for _ in range(6):
+        wiki = wikimedia(u)
+        if wiki and not wiki_queue.running:
+            raise ValueError("Wikimedia requests use the scheduled queue")
         p = public(u)
         base = p.scheme + "://" + p.netloc
         if get("pause" + base, 0) > time.time():
@@ -178,7 +182,10 @@ def fetch(u, robot=False, limit=40000000):
         if not robot:
             if base not in rules:
                 rp = RobotFileParser()
-                data, _ = fetch(base + "/robots.txt", True, 2000000)
+                if wiki:
+                    data = wiki_queue.robots(base)
+                else:
+                    data, _ = fetch(base + "/robots.txt", True, 2000000)
                 rp.parse(data.decode("utf-8-sig", "replace").splitlines())
                 rules[base] = rp
             if not allowed(rules[base], u):
@@ -200,6 +207,9 @@ def fetch(u, robot=False, limit=40000000):
                 continue
             if robot and r.status_code in (404, 410):
                 return b"", u
+            if wiki and r.status_code in (429, 503):
+                wiki_queue.pause(r.headers.get("Retry-After", ""))
+                r.raise_for_status()
             if r.status_code in (429, 503, 403):
                 blocked.add(base)
                 retry = r.headers.get("Retry-After", "")
@@ -257,6 +267,8 @@ def discover(data, u, previews=None):
             return
         if v.startswith(("https://", "http://")):
             found[v] = None
+            if wikimedia(v) and "/thumb/" in s:
+                small = s
             if previews is not None and small:
                 candidate = urljoin(u, small.strip())
                 if candidate.startswith(("https://", "http://")) and candidate != v:
@@ -351,6 +363,11 @@ def collect(row, cached=None, budget=None, work=None, discovered=None):
         if budget and not budget.room():
             break
         item = works.get(v, {})
+        if cached is None and wikimedia(v):
+            wiki_queue.work(dict(item, url=v, artist=artist, source=item.get("source", u)),
+                            origin="" if work and u not in getattr(sys.modules[__name__], "ARTWORKS", {}) else u,
+                            category=category)
+            continue
         if cached is not None and v not in cached:
             continue
         old = q("select * from images where url=?", (v,)).fetchone()
@@ -1321,6 +1338,7 @@ def serve(port=8743):
                 unsubscribe()
 
 
+wiki_queue = WikiQueue(sys.modules[__name__])
 catalogue = Catalogue(sys.modules[__name__])
 
 
@@ -1332,6 +1350,8 @@ if __name__ == "__main__":
             captions.run_menu(menu_items, ui_language)
         case "rotate":
             rotate()
+        case "wiki":
+            wiki_queue.tick()
         case "refresh":
             refresh()
         case "backup":

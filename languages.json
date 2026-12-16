@@ -228,7 +228,10 @@
     "No matching previews yet.": "尚無符合條件的預覽。",
     "Preparing previews": "準備縮圖",
     "Save & fetch thumbnails only": "儲存並僅下載縮圖",
-    "Thumbnail sync requested": "已要求同步縮圖"
+    "Thumbnail sync requested": "已要求同步縮圖",
+    "Wikimedia · {0} queued · {1} originals": "Wikimedia · 待處理 {0} 項 · 含 {1} 張原圖",
+    "Paused until at least {0}": "暫停至 {0} 後再試",
+    "At most one task every 15 minutes": "每 15 分鐘最多處理一項"
   },
   "zh-Hans": {
     "Language": "界面语言",
@@ -458,6 +461,9 @@
     "No matching previews yet.": "暂无符合条件的预览。",
     "Preparing previews": "准备缩略图",
     "Save & fetch thumbnails only": "保存并仅下载缩略图",
-    "Thumbnail sync requested": "已请求同步缩略图"
+    "Thumbnail sync requested": "已请求同步缩略图",
+    "Wikimedia · {0} queued · {1} originals": "Wikimedia · 待处理 {0} 项 · 含 {1} 张原图",
+    "Paused until at least {0}": "暂停至 {0} 后重试",
+    "At most one task every 15 minutes": "每 15 分钟最多处理一项"
   }
 }

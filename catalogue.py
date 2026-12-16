@@ -143,7 +143,7 @@ class Catalogue:
                 pass
         check = dt.datetime.now()
         next_day = check.date() + dt.timedelta(days=int((check.hour,check.minute) >= (5,10)))
-        return dict(plan=plan, artists=artists, used=self.used(), temporary=size,
+        return dict(plan=plan, wiki=self.app.wiki_queue.status(), artists=artists, used=self.used(), temporary=size,
                     previews=self.thumbs.listing(), previewBytes=self.thumbs.size(),
                     cached=len(cached), next=str(max(next_day,self.due(plan))),
                     status=self.get("catalogue_status", "") if self.busy() else "",
@@ -248,7 +248,10 @@ class Catalogue:
                 if host.scheme + "://" + host.netloc in self.app.blocked:
                     continue
                 self.put("catalogue_status", name)
-                self.app.collect((work["source"], name, 0, "Art"), budget=budget, work=work)
+                if self.app.wikimedia(work["url"]):
+                    self.app.wiki_queue.work(dict(work, artist=name), followed=True)
+                else:
+                    self.app.collect((work["source"], name, 0, "Art"), budget=budget, work=work)
 
     def refresh(self, only=""):
         with (self.app.root/"refresh.lock").open("a") as lock:
@@ -262,8 +265,18 @@ class Catalogue:
             self.put("catalogue_status", "Checking sources")
             self.put("added", 0)
             try:
-                inventory = self.preview_catalogue(plan["artists"] if not only else [])
                 sources = [] if request == "artists" else self.q("select * from sources").fetchall()
+                for row in sources:
+                    if self.app.wikimedia(row[0]) and (not only or only == row[0]):
+                        record = getattr(self.app, "ARTWORKS", {}).get(row[0])
+                        if record:
+                            self.app.wiki_queue.work(record, origin=row[0], category=row[3],
+                                                     preview_only=request=="previews")
+                        else:
+                            self.app.wiki_queue.add("page", row[0], origin=row[0], artist=row[1],
+                                                    category=row[3], preview_only=request=="previews")
+                sources = [r for r in sources if not self.app.wikimedia(r[0])]
+                inventory = self.preview_catalogue(plan["artists"] if not only else [])
                 discovered = {}
                 for row in sources:
                     if only and only != row[0]:
@@ -275,6 +288,9 @@ class Catalogue:
                 if request == "previews":
                     return
                 budget = Budget(self, plan)
+                if budget.rolling and not only:
+                    pending = self.app.wiki_queue.status()["originals"]
+                    budget.available -= min(pending, (budget.available + 3) // 4)
                 if request == "artists" and plan["artists"] and budget.room():
                     self.expand(plan["artists"], budget, inventory)
                 if request != "artists":

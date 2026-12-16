@@ -62,6 +62,12 @@ Rolling files become eligible for replacement at the selected age. During a refr
 
 The catalogue prioritises missing orientations using the [National Gallery of Art open data](https://github.com/NationalGalleryOfArt/opendata), reviewed artwork records and live [Cleveland Museum of Art open access](https://openaccess-api.clevelandart.org/) results. Artist expansion requires at least 3840 × 2160 pixels in either orientation, verified after download. Gallery URLs retain your own resolution settings. For automatic pairs, select **Separate wallpapers** and **One theme across monitors**.
 
+### Wikimedia pacing
+
+The user timer `wallpaper-sync-wiki.timer` checks the persistent queue about every 15 minutes. Each run handles at most one page, thumbnail or original, with previews first. A robots.txt check or redirect can require extra requests. The daily, weekly or monthly plan controls discovery. The timer finishes queued work in small steps even when the browser is closed. Repeating a manual refresh does not override a pause.
+
+After HTTP 429 or 503, the worker waits at least an hour and honours longer Retry-After instructions. Repeated failures double the local delay up to 24 hours. Other museums can continue syncing. The Artist Catalogue displays pending work and cooldowns. Originals wait for available storage and rolling slots. A preview-only check does not request new originals or cancel previously queued work.
+
 ### Browse thumbnails before downloading originals
 
 Open **Artist Catalogue**, choose artists, then select **Save & fetch thumbnails only**. This saves your plan and runs a preview-only check now. The next scheduled download still follows your plan. **Artwork previews** lets you filter by artist, search titles, and switch between **Preview only** and **On this computer**. Select a title to open the source record.
@@ -107,7 +113,7 @@ Logs may include gallery URLs. To remove the service, run `./uninstall.sh`. It r
 Run the offline tests with the same Python interpreter the installer uses.
 
 ```sh
-for test in test_sync.py test_catalogue.py test_thumbnails.py test_artworks.py test_themes.py test_languages.py test_monitors.py test_captions.py; do
+for test in test_sync.py test_wikiqueue.py test_catalogue.py test_thumbnails.py test_artworks.py test_themes.py test_languages.py test_monitors.py test_captions.py; do
   /usr/bin/python3 "$test"
 done
 ```

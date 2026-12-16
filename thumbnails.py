@@ -91,6 +91,9 @@ class Thumbnails:
                         (flag='blocked' or status in ('duplicate','small') or file!='')""",
                       (url,)).fetchone():
                 continue
+            if self.app.wikimedia(url):
+                self.app.wiki_queue.work(work, preview_only=True, thumb=work.get("gallery_preview"))
+                continue
             thumb = preview_url(work)
             if not thumb or self.size() >= MAX_CACHE:
                 continue

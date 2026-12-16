@@ -220,7 +220,7 @@ article .sample{height:265px;padding:0;border-radius:0}
 </form>
 <div id="supply"></div>
 <p id="policy" class="muted"></p>
-<div id="localUsage"></div><div id="syncStatus" role="status"></div>
+<div id="localUsage"></div><div id="syncStatus" role="status"></div><small id="wikiStatus" role="status"></small>
 </div>
 </div>
 <div class="row" id="planActions"><button form="plan">Save plan</button><button id="fetchPreviews">Save &amp; fetch thumbnails only</button><button class="main" id="expand">Save &amp; expand collection</button><small id="planNotice" role="status"></small></div>
@@ -637,6 +637,14 @@ function showCatalogue(){
  $('#diskText').textContent=t('{0} of {1} GB used',sizeText(c.used),c.plan.gb);
  $('#localUsage').textContent=t('Rolling files: {0} · {1} images',sizeText(c.temporary),c.cached);
  $('#syncStatus').textContent=c.status?t('Syncing {0} · {1} added',t(c.status),c.added):t('Next check: {0} · Last sync: {1} added',c.next,c.added);
+ const wiki=c.wiki;
+ if(wiki){
+  const pause=wiki.pause*1000>Date.now();
+  const summary=t('Wikimedia · {0} queued · {1} originals',wiki.pending,wiki.originals);
+  $('#wikiStatus').textContent=!wiki.pending?'':summary+' · '+(pause
+    ?t('Paused until at least {0}',new Date(wiki.pause*1000).toLocaleString(lang))
+    :t('At most one task every 15 minutes'));
+ }
  if(c.used>=cap)$('#syncStatus').textContent+=' · '+t('Storage limit reached');
  const copies=shared()?1:Math.max(1,state.monitors.length);
  if(!c.status&&c.plan.mode==='rolling'&&c.cached>=copies*c.plan.days*c.plan.sets)
