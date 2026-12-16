@@ -145,6 +145,9 @@ article .sample{height:265px;padding:0;border-radius:0}
 #previewGrid small{overflow-wrap:anywhere}
 #previewShelf select{min-width:0}
 @media(max-width:540px){#previewGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#previewGrid img{height:125px}}
+#settings .interval{gap:7px}
+#rotationCount{width:88px}
+#rotationUnit{min-width:100px}
 </style>
 <header><div><small class="eyebrow">LOCAL COLLECTION</small><h1>Wallpaper Sync</h1></div>
 <div class="row"><button id="download">Download new images</button><button class="main" id="next">Change wallpaper</button></div></header>
@@ -253,7 +256,11 @@ article .sample{height:265px;padding:0;border-radius:0}
 <datalist id="categories"><option>Art</option><option>Photography</option></datalist>
 <input name="artist" aria-label="Artist" placeholder="Artist / credit" maxlength="100">
 <label><input type="checkbox" name="js"> Render JavaScript</label><button>Add source</button></form>
-<form id="settings"><label>Minutes <input type="number" min="1" max="10080" name="minutes"></label>
+<form id="settings"><div class="row interval"><label for="rotationCount">Rotate every</label>
+<input type="number" id="rotationCount" name="rotation_count" min="1" max="10080" step="1" required>
+<select name="rotation_unit" id="rotationUnit" aria-label="Rotation unit">
+<option value="minute">minutes</option><option value="hour">hours</option><option value="day">days</option><option value="week">weeks</option><option value="month">months</option>
+</select></div>
 <label>Long edge <input type="number" name="long"></label><label>Short edge <input type="number" name="short"></label>
 <label><input type="checkbox" name="fallback"> Allow 2560 × 1440 landscape fallback</label><button>Save</button></form>
 <button id="backup">Back up configuration</button></details>
@@ -682,6 +689,13 @@ planForm.onsubmit=e=>{e.preventDefault();savePlan(false)};
 $('#expand').onclick=()=>savePlan(true);
 $('#fetchPreviews').onclick=()=>savePlan('previews');
 
+function intervalLabel(n,unit){
+ return t(unit+(Number(n)===1?'':'s'))
+}
+function updateUnits(){
+ for(const option of $('#rotationUnit').options)option.textContent=intervalLabel($('#rotationCount').value,option.value)
+}
+$('#rotationCount').oninput=updateUnits;
 async function load(data){
  const incoming=data||await (await fetch('/state')).json();
  if(state&&state.display_token!==incoming.display_token){
@@ -695,7 +709,9 @@ async function load(data){
  layoutControls();
  showDesktop();
  if(first){
-  for(let [k,v] of Object.entries({minutes:30,long:3840,short:2160}))$('#settings').elements[k].value=s[k]??v;
+  const [amount,unit]=state.rotation_interval||[s.minutes||30,'minute'];
+  $('#rotationCount').value=amount;$('#rotationUnit').value=unit;
+  for(let [k,v] of Object.entries({long:3840,short:2160}))$('#settings').elements[k].value=s[k]??v;
   $('#settings').elements.fallback.checked=!!s.fallback;first=false
  }
  const chosen=$('#work').value;
@@ -707,6 +723,7 @@ async function load(data){
  $('#work').onchange();
  $('#starter').hidden=!state.monet_sources_available;
  $('#download').disabled=!state.sources.length;
+ updateUnits();
  showCatalogue();
  $('#sources').replaceChildren();
  for(let {url,artist,category,museum} of state.sources){
@@ -817,7 +834,8 @@ function draw(){
   :rotating.length===2?t('Rotation is pinned to {0}.',nameOf(rotating))
   :state.settings.same_theme?t('Each change picks one artist for all screens and matches each monitor’s orientation.')
   :t('Screens can use different artists. Enable this option to pair them on the next change.');
- $('#rotation').textContent=t('Rotating · {0} · Every {1} min',nameOf(rotating),state.settings.minutes||30);
+ const [amount,unit]=state.rotation_interval||[state.settings.minutes||30,'minute'];
+ $('#rotation').textContent=t('Rotating · {0} · Every {1} {2}',nameOf(rotating),amount,intervalLabel(amount,unit));
  $('#restrict').hidden=key(rotating)===key(selected);
  $('#restrict').textContent=t(selected.length?'Rotate this theme':'Rotate all themes');
  $('#heading').textContent=selected.length===2?t(selected[1])

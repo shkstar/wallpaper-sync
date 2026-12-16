@@ -1,3 +1,5 @@
+import calendar
+from datetime import datetime
 import os
 import sys
 import re
@@ -1109,19 +1111,103 @@ def unit(args):
     subprocess.run(["systemctl", "--user", *args], check=True)
 
 
-def timer(minutes):
-    folder = Path.home() / ".config/systemd/user"
-    (folder / "wallpaper-sync-rotate.timer").write_text(f"""[Unit]
+INTERVALS = {"minute": 1, "hour": 60, "day": 1440, "week": 10080, "month": None}
+
+
+def rotation_interval():
+    if get("rotation_unit"):
+        return int(get("rotation_count")), get("rotation_unit")
+    minutes = int(get("minutes", 30))
+    for name in ("week", "day", "hour", "minute"):
+        if minutes % INTERVALS[name] == 0:
+            return minutes // INTERVALS[name], name
+
+
+def period_index(anchor, now, count, name):
+    """Index the latest elapsed calendar period, clipping short months only."""
+    if now < anchor:
+        return 0
+    if name == "month":
+        months = (now.year - anchor.year) * 12 + now.month - anchor.month
+        day = min(anchor.day, calendar.monthrange(now.year, now.month)[1])
+        if now < anchor.replace(year=now.year, month=now.month, day=day):
+            months -= 1
+        return months // count
+    return (now - anchor).days // (count * (7 if name == "week" else 1))
+
+
+def scheduled_rotation():
+    count, name = rotation_interval()
+    anchor = get("rotation_anchor")
+    if name in ("minute", "hour") or not anchor:
+        return rotate()
+    period = period_index(datetime.fromisoformat(anchor), datetime.now(), count, name)
+    if period > int(get("rotation_period", 0)):
+        rotate()
+        if get("rotation_anchor") == anchor:
+            put("rotation_period", period)
+
+
+def timer_text(count, name, anchor):
+    if name in ("minute", "hour"):
+        minutes = count * INTERVALS[name]
+        schedule = f"OnActiveSec={minutes}min\nOnUnitActiveSec={minutes}min"
+    else:
+        schedule = f"OnCalendar=*-*-* {anchor:%H:%M:%S}\nPersistent=true"
+    return f"""[Unit]
 Description=Rotate Wallpaper Sync
 [Timer]
-OnActiveSec={minutes}min
-OnUnitActiveSec={minutes}min
+{schedule}
 AccuracySec=1s
 [Install]
 WantedBy=timers.target
-""")
-    unit(["daemon-reload"])
-    unit(["restart", "wallpaper-sync-rotate.timer"])
+"""
+
+
+def write_timer(count, name, anchor, restart=True):
+    path = Path.home() / ".config/systemd/user/wallpaper-sync-rotate.timer"
+    previous = path.read_text() if path.exists() else None
+    tmp = path.with_suffix(".timer.new")
+    tmp.write_text(timer_text(count, name, anchor))
+    tmp.replace(path)
+    if restart:
+        try:
+            unit(["daemon-reload"])
+            unit(["restart", path.name])
+        except Exception:
+            if previous is not None:
+                path.write_text(previous)
+                unit(["daemon-reload"])
+                unit(["restart", path.name])
+            raise
+
+
+def save_rotation(data):
+    raw = str(data.get("rotation_count", data.get("minutes", "")))
+    name = data.get("rotation_unit", "minute")
+    longest, shortest = int(data["long"]), int(data["short"])
+    if (not re.fullmatch(r"[0-9]{1,5}", raw) or not 1 <= int(raw) <= 10080
+            or name not in INTERVALS or not 240 <= shortest <= longest <= 20000):
+        raise ValueError("Invalid settings")
+    count = int(raw)
+    if (count, name) != rotation_interval() or (
+        name in ("day", "week", "month") and not get("rotation_anchor")
+    ):
+        anchor = datetime.now().replace(microsecond=0)
+        write_timer(count, name, anchor)
+        with db:
+            q("begin immediate")
+            put("rotation_count", count)
+            put("rotation_unit", name)
+            put("rotation_anchor", anchor.isoformat())
+            put("rotation_period", 0)
+            if name != "month":
+                put("minutes", count * INTERVALS[name])
+            else:
+                q("delete from settings where key='minutes'")
+    put("fallback", int(bool(data.get("fallback"))))
+    put("long", longest)
+    put("short", shortest)
 
 
 def serve(port=8743):
@@ -1196,6 +1282,7 @@ def serve(port=8743):
                         for r in q("select * from images order by stamp desc")
                     ],
                     settings=dict(q("select * from settings")),
+                    rotation_interval=rotation_interval(),
                     catalogue=catalogue.state(),
                     artworks=[
                         {k: work[k] for k in ("source", "artist", "title", "rights", "width", "height")}
@@ -1308,14 +1395,7 @@ def serve(port=8743):
                             raise ValueError("Wait for the current download to finish")
                         catalogue.configure(a["plan"])
                     case "/settings":
-                        m, longest, s = map(int, (a["minutes"], a["long"], a["short"]))
-                        if not (1 <= m <= 10080 and 240 <= s <= longest <= 20000):
-                            raise ValueError("Invalid settings")
-                        put("fallback", int(bool(a.get("fallback"))))
-                        if m != get("minutes", 30):
-                            timer(m)
-                        for k, x in dict(minutes=m, long=longest, short=s).items():
-                            put(k, x)
+                        save_rotation(a)
                     case "/backup":
                         snapshot()
                     case _:
@@ -1349,7 +1429,13 @@ if __name__ == "__main__":
         case "indicator":
             captions.run_menu(menu_items, ui_language)
         case "rotate":
-            rotate()
+            scheduled_rotation()
+        case "install-timer":
+            saved = get("rotation_anchor")
+            if saved:
+                write_timer(*rotation_interval(), datetime.fromisoformat(saved), restart=False)
+            else:
+                write_timer(int(get("minutes", 30)), "minute", datetime.now(), restart=False)
         case "wiki":
             wiki_queue.tick()
         case "refresh":

@@ -38,16 +38,7 @@ WantedBy=graphical-session.target
 EOF
 done
 if [[ ! -e "$units/wallpaper-sync-rotate.timer" ]];then
-cat >"$units/wallpaper-sync-rotate.timer" <<EOF
-[Unit]
-Description=Rotate Wallpaper Sync
-[Timer]
-OnActiveSec=30min
-OnUnitActiveSec=30min
-AccuracySec=1s
-[Install]
-WantedBy=timers.target
-EOF
+"$python" "$app/sync.py" install-timer
 fi
 cat >"$units/wallpaper-sync-refresh.timer" <<EOF
 [Unit]
