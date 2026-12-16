@@ -56,11 +56,19 @@ Open **Artist Catalogue** below the current wallpapers. The meter counts downloa
 3. Choose **Rolling collection** for a limited offline supply. Pick 7, 14 or 30 days and how many sets to allow per day. Two separate screens, one set per day and 14 days allow up to 28 rolling files. Shared mode uses one file per set. Active displays determine the target at sync time. The limit applies across all sources, separately from permanent files.
 4. Choose **Download all** to keep eligible downloads permanently, including any already cached at the time of saving. Per-source scan limits, file size, museum availability, throttling and the storage cap still apply. Set **Storage limit (GB)** from 1 to 1000. Lowering it never removes permanent images.
 
-Wallpaper rotation runs independently. A 30-minute timer can repeat images within the offline supply. A new set for every half-hour of a full day would require 48 sets per day. A full supply can skip downloads until slots are available. Shorter supplies may repeat before the next check. Use **Rotate this theme** to focus rotation on one artist.
+Wallpaper rotation runs independently. A 30-minute timer can repeat images within the offline supply. A new set for every half-hour of a full day would require 48 sets per day. A full supply skips new originals until slots are available. Shorter supplies may repeat before the next check. Use **Rotate this theme** to focus rotation on one artist.
 
 Rolling files become eligible for replacement at the selected age. During a refresh the app retires eligible files as new ones arrive. Existing permanent images, current wallpapers, favourites, manually edited files and blacklisted entries are protected. A protected file may keep the cache above target. Mark a favourite before it expires to keep it. Removing a source or deselecting an artist prevents future discovery through it. There is no guarantee an online original will remain available.
 
 The catalogue prioritises missing orientations using the [National Gallery of Art open data](https://github.com/NationalGalleryOfArt/opendata), reviewed artwork records and live [Cleveland Museum of Art open access](https://openaccess-api.clevelandart.org/) results. Artist expansion requires at least 3840 × 2160 pixels in either orientation, verified after download. Gallery URLs retain your own resolution settings. For automatic pairs, select **Separate wallpapers** and **One theme across monitors**.
+
+### Browse thumbnails before downloading originals
+
+Open **Artist Catalogue**, choose artists, then select **Save & fetch thumbnails only**. This saves your plan and runs a preview-only check now. The next scheduled download still follows your plan. **Artwork previews** lets you filter by artist, search titles, and switch between **Preview only** and **On this computer**. Select a title to open the source record.
+
+Regular sync checks for small previews first, even when the rolling supply is full. Existing local files supply their own previews. Museum records can supply a small NGA or Cleveland rendition. Static galleries may provide smaller image variants. When no small version is available, a remote preview may be missing until you download the work. A preview does not establish that the original meets the resolution threshold.
+
+The local catalogue stores up to 64 MB of JPEG thumbnail data separately from the wallpaper allowance. Thumbnails survive rolling-file replacement and cannot be selected for desktop rotation. The meter counts JPEG payloads, excluding database overhead. The first sync can take time because each provider's rate limits still apply. Leave the browser closed if you like. The service continues independently.
 
 ## Settings and monitors
 
@@ -99,7 +107,7 @@ Logs may include gallery URLs. To remove the service, run `./uninstall.sh`. It r
 Run the offline tests with the same Python interpreter the installer uses.
 
 ```sh
-for test in test_sync.py test_catalogue.py test_artworks.py test_themes.py test_languages.py test_monitors.py test_captions.py; do
+for test in test_sync.py test_catalogue.py test_thumbnails.py test_artworks.py test_themes.py test_languages.py test_monitors.py test_captions.py; do
   /usr/bin/python3 "$test"
 done
 ```

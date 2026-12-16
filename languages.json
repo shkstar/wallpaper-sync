@@ -212,7 +212,23 @@
     "Choose an artist first.": "請先選擇藝術家。",
     "Plan saved": "已儲存計畫",
     "Expansion requested": "已要求擴充收藏",
-    "Supply full. New works download as slots open.": "備用量已滿。釋出空間後將下載新作品。"
+    "Supply full. New works download as slots open.": "備用量已滿。釋出空間後將下載新作品。",
+    "Artwork previews": "作品預覽",
+    "Preview status": "預覽狀態",
+    "All previews": "所有預覽",
+    "Preview only": "僅縮圖",
+    "On this computer": "原圖已儲存",
+    "Filter previews by artist": "依藝術家篩選預覽",
+    "Search previews": "搜尋預覽",
+    "Previous": "上一頁",
+    "Next": "下一頁",
+    "{0} thumbnails · {1} of 64 MB": "{0} 張縮圖 · 已用 {1}，上限 64 MB",
+    "All artists": "所有藝術家",
+    "{0}–{1} of {2}": "第 {0}–{1} 件，共 {2} 件",
+    "No matching previews yet.": "尚無符合條件的預覽。",
+    "Preparing previews": "準備縮圖",
+    "Save & fetch thumbnails only": "儲存並僅下載縮圖",
+    "Thumbnail sync requested": "已要求同步縮圖"
   },
   "zh-Hans": {
     "Language": "界面语言",
@@ -426,6 +442,22 @@
     "Choose an artist first.": "请先选择艺术家。",
     "Plan saved": "计划已保存",
     "Expansion requested": "已请求扩充收藏",
-    "Supply full. New works download as slots open.": "储备量已满。有空位后将下载新作品。"
+    "Supply full. New works download as slots open.": "储备量已满。有空位后将下载新作品。",
+    "Artwork previews": "作品预览",
+    "Preview status": "预览状态",
+    "All previews": "所有预览",
+    "Preview only": "仅缩略图",
+    "On this computer": "原图已保存",
+    "Filter previews by artist": "按艺术家筛选预览",
+    "Search previews": "搜索预览",
+    "Previous": "上一页",
+    "Next": "下一页",
+    "{0} thumbnails · {1} of 64 MB": "{0} 张缩略图 · 已用 {1}，上限 64 MB",
+    "All artists": "所有艺术家",
+    "{0}–{1} of {2}": "第 {0}–{1} 件，共 {2} 件",
+    "No matching previews yet.": "暂无符合条件的预览。",
+    "Preparing previews": "准备缩略图",
+    "Save & fetch thumbnails only": "保存并仅下载缩略图",
+    "Thumbnail sync requested": "已请求同步缩略图"
   }
 }

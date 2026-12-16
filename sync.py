@@ -226,7 +226,7 @@ def fetch(u, robot=False, limit=40000000):
     raise ValueError("Redirect limit")
 
 
-def discover(data, u):
+def discover(data, u, previews=None):
     d = lxml.html.document_fromstring(data)
     if urlsplit(u).hostname == "commons.wikimedia.org" and "/wiki/Category:" in u:
         media = d.xpath('//*[@id="mw-category-media"]')
@@ -234,7 +234,7 @@ def discover(data, u):
             d = media[0]
     found = {}
 
-    def add(s):
+    def add(s, small=None):
         if not s or s.startswith(("data:", "blob:")):
             return
         v = urljoin(u, s.strip())
@@ -257,6 +257,10 @@ def discover(data, u):
             return
         if v.startswith(("https://", "http://")):
             found[v] = None
+            if previews is not None and small:
+                candidate = urljoin(u, small.strip())
+                if candidate.startswith(("https://", "http://")) and candidate != v:
+                    previews[v] = candidate
 
     for el in d.xpath('.//img|.//source|.//a[@href]|.//meta[@property="og:image"]'):
         a = el.xpath("ancestor-or-self::a[1]/@href")
@@ -265,7 +269,7 @@ def discover(data, u):
             and re.search(r"(?i)\.(jpg|jpeg|png|webp|avif)(\?|$)", a[0])
             and "/wiki/" not in a[0]
         ):
-            add(a[0])
+            add(a[0], el.get("src") if el.tag == "img" else None)
             continue
         if el.tag == "a":
             continue
@@ -282,6 +286,9 @@ def discover(data, u):
                             t[0],
                         )
                     )
+        small = next((src for width, src in sorted(opts) if 160 <= width <= 640), None)
+        if not small and (el.get("data-full") or el.get("data-original")):
+            small = el.get("src")
         add(
             el.get("data-original")
             or el.get("data-full")
@@ -289,7 +296,7 @@ def discover(data, u):
             or el.get("data-src")
             or el.get("data-lazy-src")
             or el.get("src")
-            or el.get("content")
+            or el.get("content"), small
         )
     for css in d.xpath(".//style/text()|.//@style|.//@data-bg"):
         if css.startswith(("http", "/")):
@@ -305,7 +312,7 @@ def suitable(w, h):
     return max(w, h) >= int(get("long", 3840)) and min(w, h) >= int(get("short", 2160))
 
 
-def collect(row, cached=None, budget=None, work=None):
+def collect(row, cached=None, budget=None, work=None, discovered=None):
     u, artist, js = row[:3]
     category = row[3] if len(row) > 3 else "Other"
     works = {item["url"]: item for item in MUSEUMS.get(u, [])}
@@ -318,8 +325,11 @@ def collect(row, cached=None, budget=None, work=None):
     if works:
         urls = list(works)
     else:
-        data, base = fetch(u, limit=8000000)
-        urls = discover(data, base)
+        if discovered is None:
+            data, base = fetch(u, limit=8000000)
+            urls = discover(data, base)
+        else:
+            base, urls = discovered
         if js or not urls:
             try:
                 urls = list(dict.fromkeys(urls + render(base)))
@@ -1189,6 +1199,9 @@ def serve(port=8743):
                     )
                 except (OSError, ValueError):
                     return self.send_error(404)
+            if re.fullmatch(r"/preview/[a-f0-9]{64}\.thumb", self.path):
+                data = catalogue.thumbs.read(self.path.split("/")[-1].split(".")[0])
+                return self.send(data, "image/jpeg") if data else self.send_error(404)
             if re.fullmatch(r"/preview/[a-f0-9]{64}\.\w+", self.path):
                 with Image.open(lib / self.path.split("/")[-1]) as im:
                     im.thumbnail((620, 420))
@@ -1232,7 +1245,7 @@ def serve(port=8743):
                     case "/refresh":
                         if catalogue.busy():
                             raise ValueError("A refresh is already running")
-                        put("refresh_request", "artists" if v == "artists" else "manual")
+                        put("refresh_request", v if v in ("artists", "previews") else "manual")
                         unit(["start", "--no-block", "wallpaper-sync-refresh.service"])
                     case "/rotate":
                         rotate(v, a.get("target", "auto"), a.get("display_token", ""))

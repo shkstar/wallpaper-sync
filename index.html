@@ -137,6 +137,14 @@ article .sample{height:265px;padding:0;border-radius:0}
 #policy,#localUsage,#syncStatus{font-size:14px;margin:9px 0}
 #planActions{border-top:1px solid #394243;padding-top:14px}
 @media(max-width:780px){.planGrid{grid-template-columns:1fr}.disk{float:none;justify-content:space-between;margin-top:6px}#libraryPlan{padding:12px}}
+#previewShelf{margin-top:18px;border-top:1px solid #394243;padding-top:12px}
+#previewGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr));gap:16px;margin:18px 0}
+#previewGrid>div{display:grid;align-content:start;gap:3px;min-width:0}
+#previewGrid img{height:160px;object-fit:contain;border-radius:8px;margin-bottom:5px}
+#previewGrid a,#previewGrid span{color:#f5f2e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#previewGrid small{overflow-wrap:anywhere}
+#previewShelf select{min-width:0}
+@media(max-width:540px){#previewGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#previewGrid img{height:125px}}
 </style>
 <header><div><small class="eyebrow">LOCAL COLLECTION</small><h1>Wallpaper Sync</h1></div>
 <div class="row"><button id="download">Download new images</button><button class="main" id="next">Change wallpaper</button></div></header>
@@ -215,7 +223,18 @@ article .sample{height:265px;padding:0;border-radius:0}
 <div id="localUsage"></div><div id="syncStatus" role="status"></div>
 </div>
 </div>
-<div class="row" id="planActions"><button form="plan">Save plan</button><button class="main" id="expand">Save &amp; expand collection</button><small id="planNotice" role="status"></small></div>
+<div class="row" id="planActions"><button form="plan">Save plan</button><button id="fetchPreviews">Save &amp; fetch thumbnails only</button><button class="main" id="expand">Save &amp; expand collection</button><small id="planNotice" role="status"></small></div>
+<div id="previewShelf">
+<div class="row between"><h2>Artwork previews</h2><small id="previewCount"></small></div>
+<div class="row">
+<select id="previewKind" aria-label="Preview status"><option value="all">All previews</option><option value="remote">Preview only</option><option value="local">On this computer</option></select>
+<select id="previewArtist" aria-label="Filter previews by artist"></select>
+<input type="search" id="previewQuery" placeholder="Search previews">
+</div>
+<div id="previewGrid"></div>
+<div class="row between"><small id="previewPage"></small><div class="row">
+<button id="previewPrev">Previous</button><button id="previewNext">Next</button></div></div>
+</div>
 </details>
 <details><summary>Sources &amp; rotation settings</summary>
 <div id="sources"></div>
@@ -564,6 +583,45 @@ function artistRows(){
  box.scrollTop=offset
 }
 function planDirty(){$('#planNotice').textContent=t('Unsaved changes');showSupply()}
+let previewOffset=0,previewSignature='',previewArtists='';
+const previewLimit=12;
+function drawPreviews(){
+ const c=state?.catalogue;if(!c)return;
+ const items=c.previews||[],select=$('#previewArtist');
+ $('#previewCount').textContent=t('{0} thumbnails · {1} of 64 MB',items.length,sizeText(c.previewBytes||0));
+ $('#fetchPreviews').disabled=!!c.status;
+ const names=[...new Set(items.map(x=>x.artist))].sort((a,b)=>a.localeCompare(b,lang));
+ const signature=JSON.stringify([lang,names]);
+ if(previewArtists!==signature){
+  const choice=select.value;
+  select.replaceChildren(new Option(t('All artists'),''),...names.map(n=>new Option(t(n),n)));
+  if(names.includes(choice))select.value=choice;
+  previewArtists=signature
+ }
+ const query=$('#previewQuery').value.trim().toLowerCase(),kind=$('#previewKind').value;
+ const filtered=items.filter(x=>(!select.value||select.value===x.artist)&&
+  (kind==='all'||(kind==='local')===!!x.local)&&
+  [x.title,x.artist,t(x.artist)].join(' ').toLowerCase().includes(query));
+ if(previewOffset>=filtered.length)previewOffset=0;
+ const page=filtered.slice(previewOffset,previewOffset+previewLimit);
+ $('#previewPage').textContent=page.length?t('{0}–{1} of {2}',previewOffset+1,previewOffset+page.length,filtered.length):t('No matching previews yet.');
+ $('#previewPrev').disabled=!previewOffset;
+ $('#previewNext').disabled=previewOffset+previewLimit>=filtered.length;
+ const key=JSON.stringify([lang,page]);if(key===previewSignature)return;
+ previewSignature=key;
+ $('#previewGrid').replaceChildren(...page.map(x=>{
+  const tile=make('div',''),img=new Image();img.alt=x.title;img.loading='lazy';
+  img.src='/preview/'+x.id+'.thumb';
+  const title=/^https?:\/\//i.test(x.source)?link(x.title,x.source):make('span',x.title);
+  title.title=x.title;
+  tile.append(img,title,make('small',t(x.artist)),make('small',[t(x.local?'On this computer':'Preview only'),t(x.rights)].filter(Boolean).join(' · ')));
+  return tile
+ }))
+}
+for(const id of ['previewArtist','previewKind','previewQuery'])$('#'+id).oninput=()=>{previewOffset=0;drawPreviews()};
+$('#previewPrev').onclick=()=>{previewOffset-=previewLimit;drawPreviews()};
+$('#previewNext').onclick=()=>{previewOffset+=previewLimit;drawPreviews()};
+
 function showCatalogue(){
  const c=state.catalogue;if(!c)return;
  const signature=JSON.stringify(c.plan);
@@ -573,7 +631,7 @@ function showCatalogue(){
   roster=Object.keys(c.artists)
  }
  roster=[...new Set([...roster,...Object.keys(c.artists)])].sort((a,b)=>a.localeCompare(b,lang));
- artistRows();showSupply();
+ artistRows();showSupply();drawPreviews();
  const cap=c.plan.gb*1e9;
  $('#disk').max=cap;$('#disk').value=c.used;
  $('#diskText').textContent=t('{0} of {1} GB used',sizeText(c.used),c.plan.gb);
@@ -600,18 +658,21 @@ $('#addArtist').onsubmit=e=>{
 };
 async function savePlan(expand){
  if(!planForm.reportValidity())return;
- if(expand&&!followed.size){$('#planNotice').textContent=t('Choose an artist first.');return}
+ if(expand&&!followed.size&&!(expand==='previews'&&state.sources.length)){$('#planNotice').textContent=t('Choose an artist first.');return}
  const plan=Object.fromEntries(new FormData(planForm));plan.artists=[...followed];
  const ok=await post('settings',{plan});
  if(!ok){$('#planNotice').textContent=$('#notice').textContent;return}
  $('#planNotice').textContent=t('Plan saved');
  if(expand){
-  const success=await post('refresh',{v:'artists'},'Expansion requested');
-  $('#planNotice').textContent=success?t('Expansion requested'):$('#notice').textContent
+  const action=expand==='previews'?'previews':'artists';
+  const msg=action==='previews'?'Thumbnail sync requested':'Expansion requested';
+  const success=await post('refresh',{v:action},msg);
+  $('#planNotice').textContent=success?t(msg):$('#notice').textContent
  }
 }
 planForm.onsubmit=e=>{e.preventDefault();savePlan(false)};
 $('#expand').onclick=()=>savePlan(true);
+$('#fetchPreviews').onclick=()=>savePlan('previews');
 
 async function load(data){
  const incoming=data||await (await fetch('/state')).json();

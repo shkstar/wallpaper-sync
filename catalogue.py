@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import time
 from urllib.parse import urlencode, urlsplit
+from thumbnails import Thumbnails
 
 HERE = Path(__file__).parent
 NGA = json.loads((HERE / "nga.json").read_text())
@@ -49,6 +50,7 @@ def museum_works(name, fetch):
             if not is_4k(w, h) or w*h > 80000000 or int(full.get("filesize") or 0) > 150000000:
                 continue
             yield dict(url=url, source=obj["url"], artist=name, title=obj["title"],
+                       thumbnail=((obj.get("images") or {}).get("web") or {}).get("url"),
                        year=obj.get("creation_date") or "", credit=obj.get("creditline") or "",
                        institution="Cleveland Museum of Art", rights="CC0",
                        accession=obj["accession_number"], width=w, height=h)
@@ -59,6 +61,7 @@ def museum_works(name, fetch):
 class Catalogue:
     def __init__(self, app):
         self.app = app
+        self.thumbs = Thumbnails(app)
         self.q = app.q
         self.get = app.get
         self.put = app.put
@@ -141,6 +144,7 @@ class Catalogue:
         check = dt.datetime.now()
         next_day = check.date() + dt.timedelta(days=int((check.hour,check.minute) >= (5,10)))
         return dict(plan=plan, artists=artists, used=self.used(), temporary=size,
+                    previews=self.thumbs.listing(), previewBytes=self.thumbs.size(),
                     cached=len(cached), next=str(max(next_day,self.due(plan))),
                     status=self.get("catalogue_status", "") if self.busy() else "",
                     added=self.get("added", 0))
@@ -192,13 +196,27 @@ class Catalogue:
             print("Museum lookup deferred", name, str(exc)[:160], flush=True)
         return list(records.values())
 
-    def expand(self, names, budget):
+    def preview_catalogue(self, names):
+        self.put("catalogue_status", "Preparing previews")
+        self.thumbs.local()
+        inventory = {}
+        for name in names:
+            self.put("catalogue_status", name)
+            inventory[name] = [dict(w, artist=name) for w in self.queue(name)]
+        # Start each artist before filling deeper pages of the catalogue.
+        from itertools import zip_longest
+        self.put("catalogue_status", "Preparing previews")
+        for batch in zip_longest(*inventory.values()):
+            self.thumbs.prepare(w for w in batch if w)
+        return inventory
+
+    def expand(self, names, budget, inventory=None):
         pools = {}
         seen = {r["url"]: r for r in self.q("select url,file,status,flag,w,h from images")}
         for name in names:
             self.put("catalogue_status", name)
             todo = []
-            for item in self.queue(name):
+            for item in (inventory[name] if inventory is not None else self.queue(name)):
                 r = seen.get(item["url"])
                 if r and (r["file"] or r["flag"] == "blocked" or r["status"] in ("duplicate","small")):
                     continue
@@ -244,12 +262,24 @@ class Catalogue:
             self.put("catalogue_status", "Checking sources")
             self.put("added", 0)
             try:
+                inventory = self.preview_catalogue(plan["artists"] if not only else [])
+                sources = [] if request == "artists" else self.q("select * from sources").fetchall()
+                discovered = {}
+                for row in sources:
+                    if only and only != row[0]:
+                        continue
+                    try:
+                        discovered[row[0]] = self.thumbs.source(row)
+                    except Exception as exc:
+                        self.put("note"+row[0], str(exc)[:200])
+                if request == "previews":
+                    return
                 budget = Budget(self, plan)
                 if request == "artists" and plan["artists"] and budget.room():
-                    self.expand(plan["artists"], budget)
+                    self.expand(plan["artists"], budget, inventory)
                 if request != "artists":
-                    for row in self.q("select * from sources").fetchall():
-                        if only and only != row[0]:
+                    for row in sources:
+                        if row[0] not in discovered:
                             continue
                         if not budget.room():
                             break
@@ -259,13 +289,14 @@ class Catalogue:
                             # Reserve room for artist discovery alongside gallery imports.
                             if plan["artists"] and budget.rolling:
                                 budget.gallery_end = max(1, budget.available // 4)
-                            self.app.collect(row, budget=budget)
+                            self.app.collect(row, budget=budget, discovered=discovered[row[0]])
                         except Exception as exc:
                             self.put("note"+row[0], str(exc)[:200])
                         finally:
                             budget.gallery_end = None
                 if not only and request != "artists" and plan["artists"] and budget.room():
-                    self.expand(plan["artists"], budget)
+                    self.expand(plan["artists"], budget, inventory)
+                self.thumbs.local()
                 if budget.added and budget.rolling:
                     total = self.q("select count(*) from rolling_files").fetchone()[0]
                     self.prune(plan, time.time(), max(0, total - budget.limit))
