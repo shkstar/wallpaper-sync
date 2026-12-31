@@ -108,3 +108,6 @@ done
 ## 授權條款
 
 Wallpaper Sync 使用 [GNU General Public License v3](LICENSE) 發布。作品及第三方資料仍受原始來源條款約束。
+
+<br><br>
+[![Buy me some token](assets/buy-me-some-token.svg)](https://buymeacoffee.com/taster)

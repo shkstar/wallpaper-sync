@@ -125,3 +125,6 @@ The optional `test_render.py` exercises the JavaScript gallery reader using synt
 ## License
 
 Wallpaper Sync software is licensed under the [GNU General Public License, version 3](LICENSE), the same open-source license used by [Read Frog](https://github.com/mengxi-ream/read-frog). Artwork and other third-party material are subject to their source terms.
+
+<br><br>
+[![Buy me some token](assets/buy-me-some-token.svg)](https://buymeacoffee.com/taster)

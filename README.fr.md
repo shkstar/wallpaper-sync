@@ -108,3 +108,6 @@ Le test facultatif `test_render.py` utilise Playwright et Chrome pour tester les
 ## Licence
 
 Wallpaper Sync est distribué sous [GNU General Public License v3](LICENSE). Les œuvres et autres contenus tiers restent soumis aux conditions de leurs sources.
+
+<br><br>
+[![Buy me some token](assets/buy-me-some-token.svg)](https://buymeacoffee.com/taster)

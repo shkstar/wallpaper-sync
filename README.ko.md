@@ -108,3 +108,6 @@ done
 ## 라이선스
 
 Wallpaper Sync는 [GNU General Public License v3](LICENSE)으로 배포됩니다. 작품과 기타 타사 자료는 각 출처의 이용 조건을 따릅니다.
+
+<br><br>
+[![Buy me some token](assets/buy-me-some-token.svg)](https://buymeacoffee.com/taster)
