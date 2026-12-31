@@ -1,5 +1,7 @@
 # Wallpaper Sync
 
+Readme : [**English**](README.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [Türkçe](README.tr.md) · [Español](README.es.md)
+
 Wallpaper Sync builds a local wallpaper library from galleries and rotates images on the GNOME desktop. The web app supports per-monitor previews, shared or separate wallpapers, favourites, theme filters and optional captions in English, Traditional Chinese and Simplified Chinese.
 
 ![Wallpaper Sync showing the Claude Monet gallery and wallpaper previews for landscape and portrait displays](docs/wallpaper-sync-monet.jpg)
